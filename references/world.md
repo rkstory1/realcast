@@ -76,6 +76,7 @@ Added after the render by `blender/captions.py` (render.sh does it): 1 to 2 word
 outline, never split across a comma or full stop. They are never blurred by focus and never hidden behind a hand.
 
 ## Speed
-Eevee with 20 samples, raytracing on, one motion-blur step: about 2.5 to 3 s a frame at 1080x1920 on an M2 Pro, so a
-40 s Short takes about 50 minutes with two workers; `render.sh 50` is a 4x faster half-size preview. Stills first,
+Eevee with 20 samples, raytracing on, one motion-blur step: about 3 to 4.5 s a frame per worker at 1080x1920 on an
+M2 Pro Mac mini. Measured on the demo (39 s, 1158 frames): full size with two workers 35 minutes, the half-size
+preview (`render.sh 50`) about 15 minutes. Stills first,
 always: never start a full render before the sheets look right.

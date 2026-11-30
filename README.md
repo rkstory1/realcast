@@ -11,8 +11,8 @@ every word. From a topic to a finished 1080x1920 MP4 on your own computer. No AI
 - Voice with ElevenLabs or your own recording, timed to the word with faster-whisper (free, offline)
 - Builds the whole scene in Blender with Python: realistic people from MPFB (MakeHuman, CC0) with 52 face shapes, real
   CC0 objects and light from Poly Haven, x-ray views, labels, and every action on a spoken word
-- Stills before any render, then a parallel, resumable Eevee render (a 40 s Short in about 45 minutes on an M2 Pro Mac
-  mini; a half-size preview in about 15)
+- Stills before any render, then a parallel, resumable Eevee render (the 39 s demo in 35 minutes on an M2 Pro Mac mini;
+  a half-size preview in about 15)
 - Captions, music and effects under the voice, upload copy
 
 ## Install

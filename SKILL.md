@@ -9,7 +9,7 @@ realcast turns one surprising true fact into a 30 to 60 second vertical Short: a
 stage, a camera that never cuts and glides in close, the skin turning to glowing glass so you see the bones and joints
 inside, real objects at real size, short glowing labels, and a caption on every spoken word. Every frame is rendered
 by Blender (Eevee) from Python that Claude writes, on the user's own computer, so a 40 second Short renders in about
-10 to 20 minutes on a laptop, it can be changed by editing one line, and every Short gets its own scene.
+35 minutes at full size on an M2 Pro Mac mini (a half-size preview in about 15), it can be changed by editing one line, and every Short gets its own scene.
 
 Who does what: **you (Claude) run the whole pipeline; the user decides.** Never skip a gate. At each gate show the
 result, ask one clear question, and wait. The user can say "do it all" to merge gates; respect that, but still stop
@@ -126,8 +126,8 @@ tracks the user has the rights to (YouTube Audio Library is free). `./py mix.py 
 bash render.sh            # 1080x1920: frames in parallel Blender workers, captions, mix -> out/video.mp4
 bash render.sh 50 3       # a half-size preview with 3 workers, about 4x faster
 ```
-Run it in the background and tell the user how long (about 1 to 1.5 s per frame per worker on an M2 Pro at full
-size). It is resumable: frames already on disk are skipped. Then `./py flicker.py out/video.mp4` and stills every 2 s
+Run it in the background and tell the user how long (the 39 s demo: 35 minutes at full size, 15 at half size, on
+an M2 Pro Mac mini). It is resumable: frames already on disk are skipped. Then `./py flicker.py out/video.mp4` and stills every 2 s
 from the final file, read once more. Phone copy: `ffmpeg -i out/video.mp4 -crf 26 -preset slow out/phone.mp4`.
 
 ## Step 8. Package (gate)
