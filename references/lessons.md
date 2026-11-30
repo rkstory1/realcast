@@ -9,3 +9,7 @@
 - AgX turned the sky-blue stage grey. Khronos PBR Neutral keeps it bright and the skin natural.
 - 48 render samples looked the same as 16 and took three times as long. Default is 20.
 - MakeHuman casual suits 02, 04 and some female suits carry the MakeHuman logo; check every outfit in a still.
+- Independent test (30 Nov 2026): a fresh agent with only this skill made "Why Fingers Wrinkle in Water" (its own
+  topic, facts from Biology Letters 2013, Poly Haven table, bowls and a rubber duck, an x-ray hand with vessels and
+  nerves). Half-size preview of 39 s: 20 minutes while another render ran on the same Mac. Labels placed near the frame
+  edge got cut ("same" at the right edge): keep 3D labels inside the middle 80 % of the frame.
