@@ -1,0 +1,12 @@
+{
+ "slug": "000-demo",
+ "title": "Why Knuckles Pop",
+ "format": "short",
+ "voice": {"provider": "elevenlabs", "voice_id": "", "voice_b": "", "model": "eleven_v4"},
+ "wpm": 175,
+ "gap": 0.15,
+ "tail": 1.2,
+ "breaths": {"1": 0.35, "4": 0.3},
+ "music": [],
+ "sfx": []
+}

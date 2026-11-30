@@ -1,0 +1,81 @@
+# The engine (blender/rc.py)
+
+Everything is Python that runs inside Blender. A short's `build.py` starts like the demo:
+```python
+import rc
+S = rc.Story('timeline.json'); F = S.f          # F('3:bubble') = the frame where part 3 says "bubble"
+rc.scene(S, look='sky')                          # Eevee, 9:16, sky-blue stage that fades into the floor, glow, lens
+rc.lights(key_dir=(-40, 45), key_energy=4.0)     # warm soft key, cool rim, big soft fill
+```
+Cue strings: `'3:pop'`, `'3:pop#2'` (second "pop"), `'3:pop+0.4'` (0.4 s later), `'3:start'`, `'3:end'`, or seconds.
+A missing word raises an error that lists the words of that part.
+
+## Looks
+`look='sky'` (the classic bright sky-blue explainer stage), `'studio'` (light grey), `'night'` (deep blue), or a real
+place: `rc.scene(S, hdri=rc.polyhaven('hdris', 'hospital_room'))` after `./py fetch.py hdri hospital_room`.
+Colour is Khronos PBR Neutral: saturated blue, natural skin. Do not switch to Standard (skin turns plastic).
+
+## People (MPFB, MakeHuman CC0)
+```python
+man = rc.Person('man', at=(0, 0, 0), turn=0)            # presets: man, woman, old man, kid
+doc = rc.Person('old man', at=(1.1, 0.5, 0), turn=-22, skin='old_african_male', hair='short02')
+```
+Any preset value can be overridden: gender, age (0 to 1), muscle, weight, height, skin (a folder in MPFB's skins),
+hair, brows, outfit (MakeHuman clothes names), hair_colour. Outfits without printed logos: male_casualsuit01, 03, 05,
+male_elegantsuit01, male_worksuit01, female_elegantsuit01, female_sportsuit01. Check a new outfit in a still: some
+MakeHuman shirts carry the MakeHuman logo.
+
+### Poses (degrees, keyed on frames; each new pose holds the old one until 8 frames before, then eases in)
+```python
+man.pose(1, rc.merge('relaxed', 'hands up R', rc.fingers('R', .25)))
+man.pose(F('1:pop'), rc.merge(rc.fingers('R', .95), {'finger2-1.R': (95, 0, 0)}))
+```
+Measured on the MPFB 'default' rig (rest is an A-pose):
+- `upperarm01.L` Z negative lowers the left arm, `upperarm01.R` Z positive lowers the right; X negative lifts it forward.
+- `lowerarm01.*` X positive bends the elbow (forearm comes forward and up).
+- `neck01` and `head` X positive nod down, Y turns the head.
+- Fingers `fingerN-1..3` X positive curl (1 = fist). `metacarpalK` belongs to finger K+1 (there is no metacarpal for
+  the thumb). `rc.fingers(side, curl)` does the whole hand.
+Named poses in `rc.POSES`: relaxed, look down, look up, head left, head right, hands up R, hands up L, hands front,
+shrug. Add to it rather than writing raw numbers in every short.
+
+### Faces (52 ARKit face shapes)
+`man.face(frame, {'browInnerUp': .8, 'jawOpen': .35, 'eyeWideLeft': .6, 'eyeWideRight': .6})`; any unit not named
+goes back to 0. Useful sets: surprise (browInnerUp, eyeWide*, jawOpen .3), wince (eyeSquint*, mouthPress*), smile
+(mouthSmile*, cheekSquint*), worry (browInnerUp, mouthFrown*). `man.talk(S, part)` moves the jaw on every word of a
+part (for a person who speaks a line).
+
+## Looking inside: x-ray
+```python
+rc.xray_hand(man, 'R', start_frame, end_frame)   # that hand becomes glowing glass; the rest of him stays real
+```
+Then build the inside from the bones' real positions at that moment (the demo's `P(bone)`), so it lines up with the
+glass: `rc.capsule(a, b, radius, rc.mat('bone', ...))` for bones, spheres for joints and bubbles, all keyed with
+`rc.show(obj, frame, on)` and scale keys. Take positions from the evaluated rig (`R.evaluated_get(depsgraph)`) after
+`scene.frame_set(frame)`, and keep the hand still while the inside is shown.
+
+## Objects and labels
+- Real objects: `./py fetch.py search chair`, `./py fetch.py model WoodenTable_01`, then `rc.model('WoodenTable_01',
+  at=(x, y, z), turn=30)`. Real size in metres.
+- Materials: `rc.mat(name, colour, rough, metal, emit, emit_strength, alpha, sss)`.
+- Glowing 3D labels and counters: the demo's `label()` (Blender text with a little depth, faces the camera, pops in).
+  Keep them to two or three words; the captions carry the sentence.
+- `rc.fade(material, in_frame, out_frame)` fades any material in and out.
+- `rc.follow(obj, person, 'wrist.R')` parents a prop to a hand so it moves with it.
+
+## Camera
+`rc.camera(S, keys, dof=True)`: keys are `(cue, position, target, lens)`. Bezier ease between keys and a slow drift.
+- One key every 1 to 3 seconds, on a word. Push in to explain, pull back to resolve, glide sideways to a new subject.
+- Close-ups of a hand: 0.2 to 0.45 m away at 50 mm. A face: 0.6 to 0.9 m. A person head to knee: 1.2 to 1.6 m at 38 to
+  45 mm. Keep the subject in the upper two thirds: the captions take the lower quarter.
+- Focus: deep focus (f/8 to f/11) when the inside detail matters, f/2.8 to f/4 for a person against the sky. Key
+  `cam.data.dof.aperture_fstop` like the demo.
+
+## Captions
+Added after the render by `blender/captions.py` (render.sh does it): 1 to 2 words at a time, white with a black
+outline, never split across a comma or full stop. They are never blurred by focus and never hidden behind a hand.
+
+## Speed
+Eevee with 20 samples, raytracing on, one motion-blur step: about 2.5 to 3 s a frame at 1080x1920 on an M2 Pro, so a
+40 s Short takes about 50 minutes with two workers; `render.sh 50` is a 4x faster half-size preview. Stills first,
+always: never start a full render before the sheets look right.

@@ -1,0 +1,7 @@
+node_modules
+out/
+.DS_Store
+blender/test/
+__pycache__/
+*.blend
+*.blend1
