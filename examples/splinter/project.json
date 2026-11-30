@@ -1,0 +1,121 @@
+{
+ "slug": "002-splinter",
+ "title": "How a Splinter Comes Out",
+ "format": "short",
+ "voice": {
+  "provider": "elevenlabs",
+  "voice_id": "y0s2ExEMuum3muUnA6Zd",
+  "voice_b": "",
+  "model": "eleven_v4"
+ },
+ "wpm": 165,
+ "gap": 0.12,
+ "tail": 1.0,
+ "breaths": {
+  "2": 0.25
+ },
+ "music": [
+  {
+   "file": "music/fragment.wav",
+   "from": 1
+  }
+ ],
+ "sfx": [
+  {
+   "file": "sfx/clink.wav",
+   "at": "1:pull",
+   "off": -0.05,
+   "peak": -15
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "2:But",
+   "off": -0.45,
+   "peak": -14,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "2:tweezers",
+   "off": -0.5,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "2:tweezers",
+   "off": 0.43,
+   "peak": -16
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "2:tweezers",
+   "off": 0.66,
+   "peak": -17
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "2:tweezers",
+   "off": 0.9,
+   "peak": -18
+  },
+  {
+   "file": "sfx/shimmer.wav",
+   "at": "3:inflamed",
+   "off": -0.1,
+   "peak": -22,
+   "len": 2.0
+  },
+  {
+   "file": "sfx/inflate.wav",
+   "at": "3:swell",
+   "off": -0.3,
+   "peak": -17
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "4:Pus",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/fizz.wav",
+   "at": "4:Pus",
+   "off": 0.0,
+   "peak": -21
+  },
+  {
+   "file": "sfx/squish.wav",
+   "at": "4:pressure",
+   "off": -0.05,
+   "peak": -16
+  },
+  {
+   "file": "sfx/squish.wav",
+   "at": "5:push",
+   "off": -0.1,
+   "peak": -17,
+   "len": 1.6
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "6:Give",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "6:hand",
+   "off": 0.4,
+   "peak": -15
+  },
+  {
+   "file": "sfx/bubble.wav",
+   "at": "6:back",
+   "off": 0.05,
+   "peak": -12
+  }
+ ]
+}

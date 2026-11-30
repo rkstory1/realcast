@@ -13,3 +13,13 @@
   topic, facts from Biology Letters 2013, Poly Haven table, bowls and a rubber duck, an x-ray hand with vessels and
   nerves). Half-size preview of 39 s: 20 minutes while another render ran on the same Mac. Labels placed near the frame
   edge got cut ("same" at the right edge): keep 3D labels inside the middle 80 % of the frame.
+
+# Lessons from the second demo (1 Dec 2026, How a Splinter Comes Out)
+- The first demo was one scene with a small move, and it looked simple next to the big channels. Their Shorts cut
+  every 3 to 5 seconds between an outside view and a cut-away. `rc.shots` and `rc.Skin` were built for that.
+- Parent an object to a rig before keying the rig's location, or the parent inverse is taken from a stale matrix and
+  the object sits a few centimetres off.
+- Particles copied from an animated object share its animation. Copy from a hidden template with no keys.
+- A swelling made by moving vertices straight up looks like a cone. Use a spherical falloff.
+- Read stills from a fresh folder each pass; old stills in the same folder end up in the new sheet.
+- Close-up sets with few big meshes render at about 1 s a frame per worker, far faster than a full person.

@@ -615,3 +615,366 @@ def captions(S, cam, words_per=2, size=0.052, y=-0.30, font=None, skip=()):
 def save(path='scene.blend'):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path))
     print('saved', os.path.abspath(path), 'frames', bpy.context.scene.frame_end)
+
+
+# ================================================================ macro tissue set (skin cross-section) ==========
+# A slab of skin seen two ways with one set: its cut front face (epidermis, dermis, fat, vessels, hair roots) and its
+# top surface (creased skin with hairs). A control empty makes a swelling that lifts both, and reddens them.
+def _nt(m):
+    return m.node_tree if m.node_tree else (setattr(m, 'use_nodes', True) or m.node_tree)
+
+
+def _falloff(nt, ctl):
+    """shader nodes: 1 at the control empty's centre, 0 at its radius (smooth)"""
+    N, L = nt.nodes, nt.links
+    tc = N.new('ShaderNodeTexCoord'); tc.object = ctl
+    ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L.new(tc.outputs['Object'], ln.inputs[0])
+    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'
+    mr.inputs['From Min'].default_value = 0.0; mr.inputs['From Max'].default_value = 1.0
+    mr.inputs['To Min'].default_value = 1.0; mr.inputs['To Max'].default_value = 0.0
+    L.new(ln.outputs['Value'], mr.inputs['Value'])
+    return mr.outputs[0]
+
+
+class Skin:
+    """skin = rc.Skin(width=.6, depth=.5, thick=.17). skin.ctl is the swelling control: skin.swell(frame, height),
+    skin.redden(frame, amount). skin.top, skin.front are the meshes. Units are arbitrary (the set is about 6 mm of
+    real skin shown 100x); keep every prop for it in the same units."""
+    EPI, DERM = 0.024, 0.115
+
+    def __init__(self, width=0.6, depth=0.5, thick=0.17, at=(0, 0, 0), tone=(0.80, 0.23, 0.14), hairs=70, seed=3, bump_r=0.11, clear=0.09):
+        self.W, self.D, self.T, self.at = width, depth, thick, Vector(at)
+        rnd = random.Random(seed); self.rnd = rnd
+        self.ctl = bpy.data.objects.new('swell-ctl', None); bpy.context.scene.collection.objects.link(self.ctl)
+        self.ctl.location = self.at; self.ctl.scale = (bump_r, bump_r * 1.25, bump_r)
+        self.tex = bpy.data.textures.new('swell', 'BLEND'); self.tex.progression = 'SPHERICAL'; self.tex.use_color_ramp = True
+        cr = self.tex.color_ramp; cr.interpolation = 'B_SPLINE'; cr.elements[0].position = 0.0; cr.elements[0].color = (0, 0, 0, 1); cr.elements[1].position = 1.0; cr.elements[1].color = (1, 1, 1, 1)
+        for p_, v_ in ((0.18, 0.2), (0.45, 0.72), (0.75, 0.97)):
+            el = cr.elements.new(p_); el.color = (v_, v_, v_, 1)
+        self.red = bpy.data.node_groups.new('rc-red', 'ShaderNodeTree')
+        self._val = None
+        # ---- top surface
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=220, y_subdivisions=190, size=1, location=self.at + Vector((0, depth / 2, 0)))
+        top = bpy.context.object; top.name = 'skin-top'; top.scale = (width, depth, 1); bpy.ops.object.transform_apply(scale=True)
+        bpy.ops.object.shade_smooth(); self.top = top
+        top.data.materials.append(self._top_mat(tone))
+        # ---- cut front face (x, z), UV v = 1 at the surface
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=220, y_subdivisions=80, size=1, location=self.at + Vector((0, 0, -thick / 2)), rotation=(math.radians(90), 0, 0))
+        fr = bpy.context.object; fr.name = 'skin-front'; fr.scale = (width, thick, 1); bpy.ops.object.transform_apply(scale=True, rotation=True)
+        bpy.ops.object.shade_smooth(); self.front = fr; bpy.context.view_layer.update()
+        vg = fr.vertex_groups.new(name='lift')
+        for v in fr.data.vertices:
+            d = self.at.z - (fr.matrix_world @ v.co).z          # depth below the surface
+            vg.add([v.index], max(0.0, 1.0 - d / (self.DERM * 1.05)) ** 1.3, 'REPLACE')
+        fr.data.materials.append(self._front_mat())
+        for o, grp in ((top, ''), (fr, 'lift')):
+            md = o.modifiers.new('swell', 'DISPLACE'); md.texture = self.tex; md.texture_coords = 'OBJECT'; md.texture_coords_object = self.ctl
+            md.direction = 'Z'; md.mid_level = 0.0; md.strength = 0.0; md.vertex_group = grp
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=220, y_subdivisions=120, size=1, location=self.at + Vector((0, -0.2, 0)))
+        cov = bpy.context.object; cov.name = 'skin-cover'; cov.scale = (width, 0.4, 1); bpy.ops.object.transform_apply(scale=True); bpy.ops.object.shade_smooth()
+        cov.data.materials.append(top.data.materials[0]); self.cover = cov; self.cover_parts = [cov]
+        md = cov.modifiers.new('swell', 'DISPLACE'); md.texture = self.tex; md.texture_coords = 'OBJECT'; md.texture_coords_object = self.ctl; md.direction = 'Z'; md.mid_level = 0.0; md.strength = 0.0
+        self.mods = [top.modifiers['swell'], fr.modifiers['swell'], md]
+        self._fat(); self._vessels(); self._hairs(hairs, clear)
+
+    # materials -----------------------------------------------------------------------------------------------
+    def _redmix(self, nt, base_socket, red=(0.9, 0.06, 0.04)):
+        N, L = nt.nodes, nt.links
+        f = _falloff(nt, self.ctl)
+        amt = N.new('ShaderNodeValue'); amt.name = 'rc-red-amount'; amt.outputs[0].default_value = 0.0
+        mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.use_clamp = True; L.new(f, mul.inputs[0]); L.new(amt.outputs[0], mul.inputs[1])
+        mix = N.new('ShaderNodeMix'); mix.data_type = 'RGBA'; L.new(mul.outputs[0], mix.inputs['Factor']); L.new(base_socket, mix.inputs['A']); mix.inputs['B'].default_value = (*red, 1)
+        return mix.outputs['Result'], amt, mul.outputs[0]
+
+    def _top_mat(self, tone):
+        m = bpy.data.materials.new('skin-top'); nt = _nt(m); N, L = nt.nodes, nt.links
+        b = N.get('Principled BSDF')
+        tc = N.new('ShaderNodeTexCoord')
+        # creases: a diamond net of fine lines, plus pores
+        vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 62
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.72, 1.0); mp.inputs['Rotation'].default_value = (0, 0, 0.5)
+        L.new(tc.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], vo.inputs['Vector'])
+        cr = N.new('ShaderNodeMapRange'); cr.inputs['From Min'].default_value = 0.0; cr.inputs['From Max'].default_value = 0.09; L.new(vo.outputs['Distance'], cr.inputs['Value'])
+        no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 260; no.inputs['Detail'].default_value = 3; L.new(tc.outputs['Object'], no.inputs['Vector'])
+        hsum = N.new('ShaderNodeMath'); hsum.operation = 'MULTIPLY_ADD'; hsum.inputs[1].default_value = 0.12; L.new(no.outputs[0], hsum.inputs[0]); L.new(cr.outputs[0], hsum.inputs[2])
+        bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.55; bm.inputs['Distance'].default_value = 0.004; L.new(hsum.outputs[0], bm.inputs['Height']); L.new(bm.outputs[0], b.inputs['Normal'])
+        col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; col.inputs['A'].default_value = (tone[0] * .8, tone[1] * .68, tone[2] * .68, 1); col.inputs['B'].default_value = (*tone, 1)
+        L.new(cr.outputs[0], col.inputs['Factor'])
+        out, amt, _ = self._redmix(nt, col.outputs['Result']); L.new(out, b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = 0.42; b.inputs['Subsurface Weight'].default_value = 0.35
+        b.inputs['Subsurface Radius'].default_value = (0.03, 0.012, 0.008); b.inputs['Subsurface Scale'].default_value = 0.4
+        if 'Coat Weight' in b.inputs: b.inputs['Coat Weight'].default_value = 0.15
+        self._amts = [amt]
+        return m
+
+    def _front_mat(self):
+        m = bpy.data.materials.new('skin-front'); nt = _nt(m); N, L = nt.nodes, nt.links
+        b = N.get('Principled BSDF'); uv = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs['UV'], sep.inputs[0])
+        dep = N.new('ShaderNodeMath'); dep.operation = 'MULTIPLY_ADD'; dep.inputs[1].default_value = -self.T; dep.inputs[2].default_value = self.T   # depth below surface
+        L.new(sep.outputs['Y'], dep.inputs[0])
+        # wavy boundaries
+        wn = N.new('ShaderNodeTexNoise'); wn.noise_dimensions = '1D'; wn.inputs['Scale'].default_value = 22
+        L.new(sep.outputs['X'], wn.inputs['W'])
+        wob = N.new('ShaderNodeMath'); wob.operation = 'MULTIPLY_ADD'; wob.inputs[1].default_value = 0.014; L.new(wn.outputs[0], wob.inputs[0]); L.new(dep.outputs[0], wob.inputs[2])
+        nrm = N.new('ShaderNodeMath'); nrm.operation = 'DIVIDE'; nrm.inputs[1].default_value = self.T; L.new(wob.outputs[0], nrm.inputs[0])
+        ramp = N.new('ShaderNodeValToRGB'); L.new(nrm.outputs[0], ramp.inputs[0]); e = ramp.color_ramp.elements
+        k = 1 / self.T
+        stops = [(0.0, (0.85, 0.30, 0.22)), (0.006 * k, (0.80, 0.22, 0.17)), ((self.EPI + .004) * k, (0.62, 0.10, 0.09)), ((self.EPI + .011) * k, (0.62, 0.035, 0.02)),
+                 (0.07 * k, (0.50, 0.025, 0.015)), ((self.DERM + .004) * k, (0.40, 0.03, 0.015)), ((self.DERM + .012) * k, (0.70, 0.22, 0.03)), (1.0, (0.50, 0.14, 0.02))]
+        e[0].position, e[0].color = stops[0][0], (*stops[0][1], 1); e[1].position, e[1].color = stops[-1][0], (*stops[-1][1], 1)
+        for p, c in stops[1:-1]:
+            x = e.new(min(p, 0.999)); x.color = (*c, 1)
+        # epidermis cells (brick-like rows), dermis fibres
+        cells = N.new('ShaderNodeTexVoronoi'); cells.feature = 'DISTANCE_TO_EDGE'; cells.inputs['Scale'].default_value = 1.0
+        cm = N.new('ShaderNodeMapping'); cm.inputs['Scale'].default_value = (95, 30, 1); L.new(uv.outputs['UV'], cm.inputs[0]); L.new(cm.outputs[0], cells.inputs['Vector'])
+        cl = N.new('ShaderNodeMapRange'); cl.inputs['From Max'].default_value = 0.12; cl.inputs['To Min'].default_value = 0.55; L.new(cells.outputs['Distance'], cl.inputs['Value'])
+        inepi = N.new('ShaderNodeMapRange'); inepi.inputs['From Min'].default_value = self.EPI + .008; inepi.inputs['From Max'].default_value = self.EPI + .014
+        inepi.inputs['To Min'].default_value = 1; inepi.inputs['To Max'].default_value = 0; L.new(wob.outputs[0], inepi.inputs['Value'])
+        cmix = N.new('ShaderNodeMix'); cmix.inputs['A'].default_value = 1.0; L.new(inepi.outputs[0], cmix.inputs['Factor']); L.new(cl.outputs[0], cmix.inputs['B'])
+        fib = N.new('ShaderNodeTexNoise'); fib.inputs['Scale'].default_value = 9; fib.inputs['Detail'].default_value = 6
+        fm = N.new('ShaderNodeMapping'); fm.inputs['Scale'].default_value = (1.2, 5, 1); L.new(uv.outputs['UV'], fm.inputs[0]); L.new(fm.outputs[0], fib.inputs['Vector'])
+        fr = N.new('ShaderNodeMapRange'); fr.inputs['From Min'].default_value = 0.35; fr.inputs['From Max'].default_value = 0.7; fr.inputs['To Min'].default_value = 0.78; fr.inputs['To Max'].default_value = 1.12
+        L.new(fib.outputs[0], fr.inputs['Value'])
+        mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; L.new(cmix.outputs['Result'], mul.inputs[0]); L.new(fr.outputs[0], mul.inputs[1])
+        shade = N.new('ShaderNodeMix'); shade.data_type = 'RGBA'; shade.blend_type = 'MULTIPLY'; shade.inputs['Factor'].default_value = 1
+        L.new(ramp.outputs[0], shade.inputs['A']); L.new(mul.outputs[0], shade.inputs['B'])
+        out, amt, _ = self._redmix(nt, shade.outputs['Result'], red=(0.95, 0.10, 0.06)); L.new(out, b.inputs['Base Color'])
+        bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.35; bm.inputs['Distance'].default_value = 0.003; L.new(mul.outputs[0], bm.inputs['Height']); L.new(bm.outputs[0], b.inputs['Normal'])
+        b.inputs['Roughness'].default_value = 0.3; b.inputs['Subsurface Weight'].default_value = 0.25; b.inputs['Subsurface Radius'].default_value = (0.03, 0.008, 0.005); b.inputs['Subsurface Scale'].default_value = 0.3
+        if 'Coat Weight' in b.inputs: b.inputs['Coat Weight'].default_value = 0.35
+        self._amts.append(amt)
+        return m
+
+    # props ---------------------------------------------------------------------------------------------------
+    def _fat(self):
+        fm = mat('fat', (0.95, 0.55, 0.10), rough=0.22, sss=0.6); rnd = self.rnd
+        fb = fm.node_tree.nodes['Principled BSDF']
+        if 'Coat Weight' in fb.inputs: fb.inputs['Coat Weight'].default_value = 0.5
+        col = bpy.data.collections.new('fat'); bpy.context.scene.collection.children.link(col)
+        base = None
+        for i in range(int(260 * max(1.0, (self.T - self.DERM) / 0.055))):
+            r = rnd.uniform(0.009, 0.019)
+            p = self.at + Vector((rnd.uniform(-self.W / 2, self.W / 2), rnd.uniform(-0.012, 0.03), rnd.uniform(-self.T - 0.01, -self.DERM - 0.006)))
+            if base is None:
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=20, ring_count=12); base = bpy.context.object; bpy.ops.object.shade_smooth(); base.data.materials.append(fm)
+                o = base
+                for c in list(o.users_collection): c.objects.unlink(o)
+                col.objects.link(o)
+            else:
+                o = base.copy(); col.objects.link(o)
+            o.name = f'fat{i}'; o.location = p; o.scale = (r, r * rnd.uniform(.8, 1.1), r * rnd.uniform(.75, 1.0))
+        self.fat = col
+
+    def _curve(self, pts, r, m, name):
+        cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 4; cu.use_fill_caps = True
+        sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1); sp.use_endpoint_u = True; sp.order_u = 3
+        for p, q in zip(sp.points, pts): p.co = (*q, 1)
+        ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob); ob.data.materials.append(m); return ob
+
+    def _vessels(self):
+        rnd = self.rnd; dark = mat('vessel-dark', (0.05, 0.015, 0.04), rough=0.3); redv = mat('vessel-red', (0.5, 0.02, 0.02), rough=0.3); pale = mat('nerve', (0.95, 0.80, 0.72), rough=0.4)
+        x0 = self.at.x - self.W / 2
+        for k, (m, r) in enumerate(((dark, 0.0065), (dark, 0.005), (redv, 0.0045))):     # the big vessels weaving through the fat
+            pts = [(x0 + i * self.W / 14, self.at.y - 0.016 - 0.004 * k, self.at.z - self.T + 0.012 + 0.016 * math.sin(i * 1.3 + k * 2) + rnd.uniform(-.006, .006)) for i in range(15)]
+            self._curve(pts, r, m, f'vessel{k}')
+        for k in range(9):                                                                  # capillary trees in the dermis
+            x = self.at.x + rnd.uniform(-self.W / 2 + .03, self.W / 2 - .03)
+            if abs(x - self.at.x) < 0.05: continue
+            z = self.at.z - self.DERM + rnd.uniform(-.005, .01); m = dark if k % 3 else pale
+            trunk = [(x + rnd.uniform(-.006, .006) * i, self.at.y - 0.003, z + i * 0.012) for i in range(5)]
+            self._curve(trunk, 0.0016, m, f'cap{k}')
+            for j in range(1, 5):
+                bx, by, bz = trunk[j]; s = rnd.choice((-1, 1))
+                self._curve([(bx, by, bz), (bx + s * .012, by, bz + .006), (bx + s * .026, by, bz + .004 + rnd.uniform(0, .012))], 0.0009, m, f'cap{k}-{j}')
+
+    def hair(self, x, y, length=0.11, lean=(0.1, 0.05), root=True, r=0.0028):
+        """one hair at (x, y) on the surface; root=True also draws its follicle bulb under the skin (for hairs on the cut)"""
+        hm = mat('hair', (0.03, 0.02, 0.02), rough=0.35)
+        base = self.at + Vector((x, y, -0.062 if root else -0.004))
+        bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=r, radius2=r * 0.15, depth=length + (0.062 if root else 0.004))
+        h = bpy.context.object; h.name = 'hair'; h.data.materials.append(hm); bpy.ops.object.shade_smooth()
+        h.rotation_euler = (lean[1], lean[0], 0); bpy.context.view_layer.update()
+        up = h.matrix_world.to_3x3() @ Vector((0, 0, 1)); h.location = base + up * (length + (0.062 if root else 0.004)) / 2
+        if root:
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=20, ring_count=12, location=base + Vector((0, -0.002, 0.004))); bl = bpy.context.object
+            bl.scale = (0.0075, 0.006, 0.013); bl.data.materials.append(hm); bpy.ops.object.shade_smooth(); bl.name = 'hair-bulb'
+        return h
+
+    def _hairs(self, n, clear):
+        rnd = self.rnd
+        for i in range(n):
+            x = rnd.uniform(-self.W / 2 + .01, self.W / 2 - .01); y = rnd.uniform(0.02, self.D - .01)
+            if (x * x + (y * .8) ** 2) ** .5 < clear * 1.6: continue
+            self.hair(x, y, rnd.uniform(.07, .14), (rnd.uniform(-.25, .25), rnd.uniform(-.2, .2)), root=False, r=rnd.uniform(.002, .0032))
+        for i in range(int(n * .55)):                                                                    # hairs on the cover (top shots only)
+            x = rnd.uniform(-self.W / 2 + .01, self.W / 2 - .01); y = rnd.uniform(-0.38, -0.02)
+            if (x * x + (y * .8) ** 2) ** .5 < clear * 1.6: continue
+            self.cover_parts.append(self.hair(x, y, rnd.uniform(.07, .14), (rnd.uniform(-.25, .25), rnd.uniform(-.2, .2)), root=False, r=rnd.uniform(.002, .0032)))
+        for x, ln in ((-0.105, 0.13), (-0.092, 0.12), (0.082, 0.11), (0.19, 0.12), (-0.22, 0.10)):       # roots visible on the cut
+            self.hair(x, 0.0, ln, (rnd.uniform(-.08, .08), 0.02), root=True)
+
+    # animation -----------------------------------------------------------------------------------------------
+    def section(self, frame, on=True):
+        """on=True: the cut face is open to the camera (section shots). on=False: the skin in front of the cut is
+        there, so a top shot sees whole, unbroken skin. Key it on each cut between the two kinds of shot."""
+        for o in self.cover_parts:
+            o.hide_render = on; o.hide_viewport = on; o.keyframe_insert('hide_render', frame=frame); o.keyframe_insert('hide_viewport', frame=frame)
+
+    def swell(self, frame, height):
+        for md in self.mods: md.strength = height; md.keyframe_insert('strength', frame=frame)
+
+    def redden(self, frame, amount):
+        for a in self._amts: a.outputs[0].default_value = amount; a.outputs[0].keyframe_insert('default_value', frame=frame)
+
+    def lift(self, x=0.0, y=0.0):
+        """how high the swelling lifts a point at (x, y) right now, as a fraction of swell height (for props riding it)"""
+        d = Vector(((x) / self.ctl.scale.x, (y) / self.ctl.scale.y)).length
+        return max(0.0, 1 - d) ** 2
+
+
+def splinter(at, length=0.10, r=0.006, tilt=10, col=(0.035, 0.04, 0.03)):
+    """a wooden splinter: a long tapered sliver, sharp at the bottom. Its origin is its top end."""
+    m = mat('splinter', col, rough=0.6)
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=r * 0.12, radius2=r, depth=length, location=(0, 0, -length / 2))
+    s = bpy.context.object; s.name = 'splinter'; s.data.materials.append(m)
+    bpy.context.scene.cursor.location = (0, 0, 0); bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    s.scale = (1, 0.55, 1); s.location = at; s.rotation_euler = (0, math.radians(tilt), 0)
+    return s
+
+
+def tweezers(at, length=0.5, gap=0.035, tilt=0):
+    """steel tweezers pointing down, tips at `at`. Returns (root, left, right): rotate left/right on Y to close them
+    (rc.pinch(tw, frame, closed 0..1))."""
+    m = mat('steel', (0.42, 0.45, 0.50), rough=0.32, metal=1.0)
+    root = bpy.data.objects.new('tweezers', None); bpy.context.scene.collection.objects.link(root); root.location = at; root.rotation_euler = (0, math.radians(tilt), 0)
+    arms = []
+    for s in (-1, 1):
+        piv = bpy.data.objects.new(f'tw-pivot{s}', None); bpy.context.scene.collection.objects.link(piv); piv.parent = root; piv.location = (0, 0, length)
+        bpy.ops.mesh.primitive_cube_add(size=1); a = bpy.context.object; a.name = f'tw-arm{s}'; a.data.materials.append(m)
+        a.scale = (length * 0.02, length * 0.045, length); bpy.ops.object.transform_apply(scale=True)
+        for v in a.data.vertices:                      # taper to a fine tip at the bottom
+            k = (v.co.z / length + 0.5); v.co.y *= 0.18 + 0.82 * k; v.co.x *= 0.5 + 0.5 * k
+        a.parent = piv; a.location = (0, 0, -length / 2); bpy.ops.object.shade_flat()
+        piv.rotation_euler = (0, s * math.atan2(gap / 2, length), 0); arms.append(piv)
+    return root, arms[0], arms[1], length, gap
+
+
+def pinch(tw, frame, closed):
+    root, l, r, length, gap = tw
+    a = math.atan2(gap / 2, length) * (1 - closed) + 0.002
+    for s, p in ((-1, l), (1, r)):
+        p.rotation_euler = (0, s * a, 0); p.keyframe_insert('rotation_euler', frame=frame)
+
+
+def particles(centre, n, start, spread_frames, end, box=(0.05, 0.012, 0.09), size=(0.003, 0.007), col=(0.85, 1.0, 0.15), drift=(0, 0, 0.02), seed=1, glow=6.0):
+    """n small glowing blobs (pus, sparks, bubbles) that pop in one by one from frame `start` over `spread_frames`,
+    drift, and shrink away at `end`."""
+    m = mat(f'particle-{seed}', col, rough=0.3, emit=col, emit_strength=glow); rnd = random.Random(seed); out = []; base = None
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); base = bpy.context.object; bpy.ops.object.shade_smooth(); base.data.materials.append(m)
+    base.name = f'p{seed}-template'; base.scale = (0, 0, 0); base.hide_render = True          # never keyed: copies must not share its animation
+    for i in range(n):
+        o = base.copy(); o.hide_render = False; bpy.context.scene.collection.objects.link(o)
+        o.name = f'p{seed}-{i}'; g = lambda mu, sg: max(-1.6 * sg, min(1.6 * sg, rnd.gauss(mu, sg)))
+        p = Vector(centre) + Vector((g(0, box[0] / 2.2), -abs(g(0, box[1])), g(0, box[2] / 2.2)))
+        r = rnd.uniform(*size); a = start + int(rnd.random() ** 1.4 * spread_frames)
+        o.location = p; o.keyframe_insert('location', frame=a)
+        o.location = p + Vector(drift) * rnd.uniform(.4, 1.6) + Vector((g(0, .004), 0, g(0, .004))); o.keyframe_insert('location', frame=end)
+        for fr, s in ((1, 0), (a - 1, 0), (a + 4, r * 1.3), (a + 9, r), (end - 10 - int(rnd.random() * 20), r), (end, 0)):
+            o.scale = (s,) * 3; o.keyframe_insert('scale', frame=fr)
+        out.append(o)
+    return out
+
+
+def arrow(at, to, length=0.07, width=0.03, col=(0.85, 0.9, 1.0), glow=3.0):
+    """a flat glowing arrow at `at` pointing towards `to` (faces the -Y camera). Pulse it with rc.pulse()."""
+    m = mat('arrow', col, emit=col, emit_strength=glow)
+    L, Wd = length, width
+    verts = [(-L / 2, 0, Wd * .22), (L * .1, 0, Wd * .22), (L * .1, 0, Wd * .5), (L / 2, 0, 0), (L * .1, 0, -Wd * .5), (L * .1, 0, -Wd * .22), (-L / 2, 0, -Wd * .22)]
+    me = bpy.data.meshes.new('arrow'); me.from_pydata(verts, [], [(0, 1, 2, 3, 4, 5, 6)])
+    ob = bpy.data.objects.new('arrow', me); bpy.context.scene.collection.objects.link(ob); ob.data.materials.append(m)
+    so = ob.modifiers.new('thick', 'SOLIDIFY'); so.thickness = Wd * 0.18
+    d = Vector(to) - Vector(at); ob.location = at; ob.rotation_euler = (0, -math.atan2(d.z, d.x), 0)
+    return ob
+
+
+def pulse(obj, start, end, towards, amount=0.012, every=14):
+    """slide obj back and forth towards a point between frames start and end (pressure arrows)"""
+    p0 = obj.location.copy(); d = (Vector(towards) - p0).normalized() * amount; f = start; k = 0
+    while f <= end:
+        obj.location = p0 + d * (k % 2); obj.keyframe_insert('location', frame=f); f += every // 2; k += 1
+    smooth(obj)
+
+
+def pop(obj, frame_in, frame_out=None, dur=5):
+    """scale an object in from nothing at frame_in (and out at frame_out)"""
+    s = obj.scale.copy()
+    for fr, k in ((1, 0), (frame_in - 1, 0), (frame_in + dur, 1.12), (frame_in + dur + 3, 1)):
+        obj.scale = s * k; obj.keyframe_insert('scale', frame=fr)
+    if frame_out:
+        obj.scale = s; obj.keyframe_insert('scale', frame=frame_out); obj.scale = s * 0; obj.keyframe_insert('scale', frame=frame_out + dur)
+    obj.scale = s
+
+
+def textured(name, folder, rough=0.6, scale=1.0):
+    """material from a Poly Haven texture folder (fetch.py texture <slug>): diffuse, normal, roughness"""
+    m = bpy.data.materials.new(name); nt = _nt(m); N, L = nt.nodes, nt.links; b = N.get('Principled BSDF'); b.inputs['Roughness'].default_value = rough
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale,) * 3; L.new(tc.outputs['UV'], mp.inputs[0])
+    for f in sorted(os.listdir(folder)):
+        p = os.path.join(folder, f); low = f.lower()
+        if not low.endswith(('.jpg', '.png')): continue
+        t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(p); L.new(mp.outputs[0], t.inputs[0])
+        if 'diff' in low or 'col' in low: L.new(t.outputs[0], b.inputs['Base Color'])
+        elif 'rough' in low: t.image.colorspace_settings.name = 'Non-Color'; L.new(t.outputs[0], b.inputs['Roughness'])
+        elif 'nor_gl' in low:
+            t.image.colorspace_settings.name = 'Non-Color'; nm = N.new('ShaderNodeNormalMap'); L.new(t.outputs[0], nm.inputs['Color']); L.new(nm.outputs[0], b.inputs['Normal'])
+    return m
+
+
+# ---------------------------------------------------------------- shots (cuts) --------------------------------------
+def shots(S, plan, drift=0.004):
+    """Several camera shots with hard cuts between them. plan = [(start_cue, keys, opts), ...] where keys are the same
+    as rc.camera's and opts may hold lens, fstop, focus (a point or object). Each shot gets its own camera, bound to a
+    timeline marker, so Blender switches cameras on the cut. Returns the cameras."""
+    sc = bpy.context.scene; cams = []
+    for i, (start, keys, opts) in enumerate(plan):
+        cam = bpy.data.objects.new(f'cam{i}', bpy.data.cameras.new(f'cam{i}')); sc.collection.objects.link(cam)
+        cam.data.lens = opts.get('lens', 50); cam.data.sensor_width = 36; cam.data.clip_start = opts.get('clip', 0.005); cam.data.clip_end = 500
+        tgt = bpy.data.objects.new(f'cam{i}-target', None); sc.collection.objects.link(tgt)
+        c = cam.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
+        for j, k in enumerate(keys):
+            fr = S.f(k[0]); rnd = random.Random(i * 100 + j)
+            cam.location = Vector(k[1]) + Vector([rnd.uniform(-drift, drift) for _ in range(3)]); cam.keyframe_insert('location', frame=fr)
+            tgt.location = k[2]; tgt.keyframe_insert('location', frame=fr)
+            if len(k) > 3 and k[3]: cam.data.lens = k[3]; cam.data.keyframe_insert('lens', frame=fr)
+        smooth(cam); smooth(tgt); smooth(cam.data)
+        if opts.get('fstop'):
+            cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = opts['fstop']
+            fo = opts.get('focus'); cam.data.dof.focus_object = fo if isinstance(fo, bpy.types.Object) else tgt
+        mk = sc.timeline_markers.new(f'shot{i}', frame=max(1, S.f(start))); mk.camera = cam
+        cams.append(cam)
+    sc.camera = cams[0]
+    return cams
+
+
+def vignette(strength=0.35):
+    """darker corners, like a real lens (the big explainer channels all have it). Call after rc.scene()."""
+    s = bpy.context.scene; ng = getattr(s, 'compositing_node_group', None) or getattr(s, 'node_tree', None)
+    if ng is None: return
+    N, L = ng.nodes, ng.links
+    out = next((n for n in N if n.type in ('GROUP_OUTPUT', 'COMPOSITE')), None)
+    if out is None or not out.inputs[0].links: return
+    src = out.inputs[0].links[0].from_socket
+    try:
+        el = N.new('CompositorNodeEllipseMask'); bl = N.new('CompositorNodeBlur'); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+        for nm, v in (('Size', (1.15, 1.25)),):
+            if nm in el.inputs: el.inputs[nm].default_value = v
+        if hasattr(el, 'width'): el.width, el.height = 1.15, 1.25
+        if 'Size' in bl.inputs:
+            try: bl.inputs['Size'].default_value = (260, 260)
+            except Exception: bl.inputs['Size'].default_value = 260
+        if hasattr(bl, 'size_x'): bl.size_x = bl.size_y = 260
+        L.new(el.outputs[0], bl.inputs[0])
+        mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 1 - strength; L.new(bl.outputs[0], mr.inputs['Value'])
+        mx.inputs['Factor'].default_value = 1.0; L.new(src, mx.inputs['A']); L.new(mr.outputs[0], mx.inputs['B']); L.new(mx.outputs['Result'], out.inputs[0])
+    except Exception as ex:
+        print('vignette skipped:', ex)

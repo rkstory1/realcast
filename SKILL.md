@@ -98,13 +98,15 @@ Every cue now sits on the real spoken word: the scene re-times itself.
 
 ## Step 4 and 5. Look, then shots
 
-Read `references/world.md` (the engine: people, poses, faces, x-ray, labels, assets, camera, light) before writing
-a scene. The short is `build.py`: plain Python that builds the whole scene, with every action on a cue word
+Read `references/format.md` (what the biggest channels do, measured) and `references/world.md` (the engine: people,
+poses, faces, x-ray, cut-away skin, particles, arrows, labels, assets, cameras, light) before writing a scene. The short is `build.py`: plain Python that builds the whole scene, with every action on a cue word
 (`F('3:bubble')` is the frame where part 3 says "bubble"). The demo is the worked example: a hand that cracks on
 "pop", the hand turning to glass on "inside", the joint capsule on "capsule", the bubble on "suddenly", a countdown
 on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, then replace it with the topic's own.
-- **One continuous camera** (rc.camera): it never cuts. It pushes in to explain, pulls back to resolve, and glides
-  from one subject to the next. One key every 1 to 3 seconds, on a word.
+- **Cameras:** a Short with an outside and an inside is 5 to 8 shots that cut on words (`rc.shots`), one every 3 to
+  5 seconds, each drifting or pushing in. A Short that stays in one place uses one continuous `rc.camera`. The second
+  worked example, `examples/splinter/build.py`, shows shots, a cut-away block of skin (`rc.Skin`), tweezers, glowing
+  particles and pressure arrows, all on spoken words.
 - **Something new about every 1.5 seconds**, on its word: a pose, a face, a part turning to glass, a label, an object.
 - **If a real one exists, download it** (`./py fetch.py search lamp`, then `fetch.py model ...`): Poly Haven is CC0.
   Build by hand only what no library has (the inside of a joint, a bubble, a glowing path).
@@ -152,7 +154,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 
 | File | Does |
 |---|---|
-| `blender/rc.py` | The engine: Story (cue words to frames), scene and look, Person (MPFB people, poses, ARKit faces, talk), xray_hand, capsule, labels via mat/show/fade, Poly Haven models and HDRIs, camera, lights |
+| `blender/rc.py` | The engine: Story (cue words to frames), scene and look, Person (MPFB people, poses, ARKit faces, talk), xray_hand, capsule, Skin (cut-away block that swells and reddens), splinter, tweezers, particles, arrow, pulse, pop, shots (cuts on words), vignette, labels via mat/show/fade, Poly Haven models and HDRIs, camera, lights |
 | `blender/stills.py`, `blender/captions.py` | Half-size stills at given seconds; the caption track (Blender text, rendered once per caption) |
 | `scripts/setup.sh` | check, install, new, demo, doctor |
 | `scripts/render.sh` | Parallel resumable render, captions and mix to out/video.mp4 |
@@ -160,4 +162,5 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `scripts/script2tts.py`, `est-timeline.py`, `tts.py`, `split-voice.py`, `pace.sh`, `transcribe.py`, `align.py`, `timeline.py` | Script to voice to word-timed `timeline.json` |
 | `scripts/mix.py`, `sfx.py`, `gap.py`, `voiceband.py`, `srt.py`, `flicker.py`, `ytsearch.py`, `sheet.sh` | Sound, captions file, checks, research |
 | `templates/project/` | A new Short: the demo's build.py, script.md, brief.md, project.json, upload.md |
-| `references/` | script.md (the formula), world.md (engine guide), sound.md, lessons.md |
+| `examples/splinter/` | The second worked example: 2 sets, 5 shots, cut-away skin, particles, arrows |
+| `references/` | format.md (the format, measured), script.md (the formula), world.md (engine guide), sound.md, lessons.md |

@@ -30,3 +30,10 @@ Works on macOS (Apple Silicon or Intel) and Linux. Windows: use WSL.
 ## Licences
 The skill: MIT. Blender and MPFB: GPL (free to use for any video). MakeHuman assets and Poly Haven assets: CC0, no
 credit needed. Use only music you have the rights to.
+
+## Two worked examples
+
+- `templates/project/` : Why Knuckles Pop. One place, one continuous camera, a hand that turns to glass.
+- `examples/splinter/` : How a Splinter Comes Out. Two sets, five shots that cut on words, a cut-away block of skin
+  that reddens and swells, tweezers, glowing particles and pressure arrows. Copy its `build.py` over a new project's
+  to start from it. `references/format.md` holds what the biggest channels do, measured frame by frame.

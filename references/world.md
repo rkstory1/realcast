@@ -71,6 +71,38 @@ glass: `rc.capsule(a, b, radius, rc.mat('bone', ...))` for bones, spheres for jo
 - Focus: deep focus (f/8 to f/11) when the inside detail matters, f/2.8 to f/4 for a person against the sky. Key
   `cam.data.dof.aperture_fstop` like the demo.
 
+## Shots with cuts (rc.shots)
+One continuous camera (`rc.camera`) suits a Short that stays in one place. A Short that goes from the outside to the
+inside and back needs cuts, one about every 3 to 5 seconds (references/format.md):
+```python
+plan = [
+  (0,        [(0, pos, look), ('1:usually', pos2, look2)],            {'lens': 60, 'fstop': 4, 'clip': 0.02}),
+  ('2:start-0.12', [('2:start-0.12', FRONT, LOOKF), ('2:tweezers', FRONT_IN, LOOKF)], {'lens': 50, 'fstop': 5.6}),
+  ('2:tweezers-0.15', [...], {...}),
+]
+rc.shots(S, plan)        # one camera per shot, bound to timeline markers; the cut lands just before the word
+```
+Each shot has its own keys (it moves a little inside the shot), lens and focus. Cut 0.1 to 0.15 s before the first
+word of the new idea. Sets can sit far apart in the same scene (the demo's finger is 30 m from the skin block), so one
+build.py holds the whole Short.
+
+## Cut-away skin (rc.Skin) and things that happen in it
+```python
+sk = rc.Skin(thick=0.21)                  # a block of skin: surface with fine hairs, layers, fat, vessels on the cut face
+sk.section(F(cue), True)                  # True: cut face open to the camera; False: closed, for shots from above
+sk.redden(frame, 0..1)                    # the skin around the middle turns red
+sk.swell(frame, height)                   # the surface rises into a bump (negative = a small dent)
+sp = rc.splinter(at, length, r, tilt)     # origin at its top end
+tw = rc.tweezers(at, length, gap); rc.pinch(tw, frame, 0..1)
+pus = rc.particles(centre, n, start, spread_frames, end, box=..., size=..., col=..., glow=...)   # they appear one by one and drift
+ar = rc.arrow(at, to); rc.pop(ar, frame_in, frame_out); rc.pulse(ar, start, end, towards)       # a force
+rc.vignette(0.3)                          # darker corners, like the big channels
+```
+`examples/splinter/build.py` is the worked example: 2 sets, 5 shots, a finger with tweezers, the lodged splinter,
+swelling on "swell", pus on "pus", arrows on "pressure", the splinter rising on "push". Other cut-aways (a tooth, a
+pipe in a wall, a battery) follow the same idea: a block with a cut face, layers by depth, parts that move on words.
+Key every change twice: once just before it starts (the old value) and once where it ends.
+
 ## Captions
 Added after the render by `blender/captions.py` (render.sh does it): 1 to 2 words at a time, white with a black
 outline, never split across a comma or full stop. They are never blurred by focus and never hidden behind a hand.
