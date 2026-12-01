@@ -6,7 +6,7 @@ A short's own build.py does:  import rc; S = rc.Story('timeline.json'); rc.scene
 Times are seconds or cue strings: '3:pop' (part 3, first 'pop'), '3:pop#2' (second 'pop'), '3:pop+0.4', '3:end'.
 """
 import bpy, json, math, os, random
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 30
@@ -182,9 +182,22 @@ def _post(s):
         for nm, v in (('Distortion', -0.012), ('Dispersion', 0.006)):
             if nm in ld.inputs: ld.inputs[nm].default_value = v
         L.new(img, ld.inputs[0]); img = ld.outputs[0]
+        hs = N.new('CompositorNodeHueSat'); hs.name = 'rc-grade'
+        if 'Saturation' in hs.inputs: hs.inputs['Saturation'].default_value = 1.12
+        L.new(img, hs.inputs['Image'] if 'Image' in hs.inputs else hs.inputs[0]); img = hs.outputs[0]
         L.new(img, out.inputs[0])
     except Exception as ex:
         print('post skipped:', ex)
+
+
+def grade(saturation=1.3, exposure=None):
+    """How rich the colours are. 1.0 is what Blender gives, 1.12 is the default, 1.3 to 1.4 is the punchy look of the
+    big explainer channels. Check a still: skin must not turn orange."""
+    s = bpy.context.scene
+    ng = getattr(s, 'compositing_node_group', None) or getattr(s, 'node_tree', None)
+    n = ng.nodes.get('rc-grade') if ng else None
+    if n and 'Saturation' in n.inputs: n.inputs['Saturation'].default_value = saturation
+    if exposure is not None: s.view_settings.exposure = exposure
 
 
 # ---------------------------------------------------------------- light
@@ -628,7 +641,9 @@ def _falloff(nt, ctl):
     """shader nodes: 1 at the control empty's centre, 0 at its radius (smooth)"""
     N, L = nt.nodes, nt.links
     tc = N.new('ShaderNodeTexCoord'); tc.object = ctl
-    ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L.new(tc.outputs['Object'], ln.inputs[0])
+    flat = N.new('ShaderNodeVectorMath'); flat.operation = 'MULTIPLY'; flat.inputs[1].default_value = (1, 1, 0.25)   # the swelling lifts the surface: height must not push it out of the red zone
+    L.new(tc.outputs['Object'], flat.inputs[0])
+    ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L.new(flat.outputs[0], ln.inputs[0])
     mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'
     mr.inputs['From Min'].default_value = 0.0; mr.inputs['From Max'].default_value = 1.0
     mr.inputs['To Min'].default_value = 1.0; mr.inputs['To Max'].default_value = 0.0
@@ -978,3 +993,138 @@ def vignette(strength=0.35):
         mx.inputs['Factor'].default_value = 1.0; L.new(src, mx.inputs['A']); L.new(mr.outputs[0], mx.inputs['B']); L.new(mx.outputs['Result'], out.inputs[0])
     except Exception as ex:
         print('vignette skipped:', ex)
+
+
+# ---------------------------------------------------------------- the body's vessels, a globe, a route (demo 3)
+_VR = (('upperleg', .068), ('lowerleg', .046), ('foot', .034), ('toe', .007), ('pelvis', .095), ('spine', .135), ('clavicle', .05),
+       ('shoulder', .05), ('upperarm', .042), ('lowerarm', .033), ('wrist', .028), ('metacarpal', .011), ('finger', .008),
+       ('neck', .042), ('head', .082))
+
+def vessel_body(person, density=5200, seed=7, col=(0.80, 0.01, 0.02), dark=(0.40, 0.0, 0.04), frame=1):
+    """A whole-body net of blood vessels in the shape of `person` as posed at `frame`: two trunks down every bone and
+    thousands of small branches around them. Returns one empty that holds it (move, show and hide that). It does not
+    follow later poses, so pose the person first."""
+    sc = bpy.context.scene; sc.frame_set(frame); bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get(); RE = person.rig.evaluated_get(dg); MW = RE.matrix_world.copy()
+    rnd = random.Random(seed)
+    cus = []
+    for nm, c in (('vessels-red', col), ('vessels-dark', dark)):
+        cu = bpy.data.curves.new(nm, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1.0; cu.bevel_resolution = 2; cu.use_fill_caps = True; cu.resolution_u = 4
+        m = mat(nm, c, rough=0.28, sss=0.2, emit=c, emit_strength=0.08); cu.materials.append(m); cus.append(cu)
+    def line(cu, pts, r0, r1):
+        sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1); sp.use_endpoint_u = True; sp.order_u = 3
+        for i, (p, q) in enumerate(zip(sp.points, pts)):
+            p.co = (*q, 1); p.radius = r0 + (r1 - r0) * i / max(1, len(pts) - 1)
+    for pb in RE.pose.bones:
+        r = next((v for k, v in _VR if pb.name.startswith(k)), None)
+        if r is None: continue
+        a, b = MW @ pb.head, MW @ pb.tail; ax = b - a; L = ax.length
+        if L < 1e-4: continue
+        ax.normalize(); u = ax.cross(Vector((0, 1, 0)));
+        if u.length < .1: u = ax.cross(Vector((1, 0, 0)))
+        u.normalize(); v = ax.cross(u)
+        flat = 0.62 if pb.name.startswith(('spine', 'pelvis')) else 1.0          # the torso is wider than it is deep
+        head = pb.name == 'head'
+        cen = (a + b) / 2
+        def steer(p, d):
+            """keep a growing branch inside the limb: past the edge it is put back and turned towards the middle"""
+            if head:
+                q = p - cen; q.z *= 0.8
+                if q.length > r: q = q * (r / q.length); q.z /= 0.8; return cen + q, (d - q.normalized() * 1.2).normalized()
+                return p, d
+            dd = p - a; t = dd.dot(ax); rad = dd - ax * t
+            rad.y /= flat
+            if t < -0.15 * L or t > 1.15 * L: d = (d - ax * (2.0 if t > 0 else -2.0) * abs(d.dot(ax))).normalized(); t = max(-0.15 * L, min(1.15 * L, t))
+            if rad.length > r:
+                rad = rad * (r * 0.96 / rad.length); d = (d - rad.normalized() * 1.1).normalized()
+            rad.y *= flat
+            return a + ax * t + rad, d
+        for k, cu in enumerate(cus):                                             # the two trunks
+            off = (u * (0.32 if k == 0 else -0.32) + v * 0.12) * r
+            pts = [a + ax * (L * i / 4) + off + Vector([rnd.uniform(-.12, .12) * r for _ in range(3)]) for i in range(5)]
+            line(cu, pts, max(.0016, r * .085), max(.0014, r * .07))
+        for j in range(max(5, int(L * r * density))):                           # the small branches
+            if head: p = cen + Vector([rnd.uniform(-.6, .6) * r for _ in range(3)])
+            else: p = a + ax * rnd.uniform(0, L) + (u * rnd.uniform(-.5, .5) + v * rnd.uniform(-.5, .5) * flat) * r
+            d = (u * rnd.uniform(-1, 1) + v * rnd.uniform(-1, 1) + ax * rnd.uniform(-1, 1)).normalized()
+            pts = [p]
+            for s in range(rnd.randint(6, 11)):
+                d = (d + Vector([rnd.uniform(-.45, .45) for _ in range(3)])).normalized()
+                q, d = steer(pts[-1] + d * r * rnd.uniform(.22, .42), d); pts.append(q)
+            w = rnd.uniform(.0010, .0024) * (1.0 if r > .02 else .55)
+            line(cus[j % 2 if rnd.random() < .7 else 0], pts, w, w * .4)
+    root = bpy.data.objects.new('vessel-body', None); sc.collection.objects.link(root)
+    for cu in cus:
+        ob = bpy.data.objects.new(cu.name, cu); sc.collection.objects.link(ob); ob.parent = root
+    return root
+
+
+def ll(lat, lon, r=1.0):
+    """a point on a unit globe (z up) from latitude and longitude in degrees"""
+    la, lo = math.radians(lat), math.radians(lon)
+    return Vector((math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la))) * r
+
+
+class Globe:
+    """g = rc.Globe(at, radius, image): the Earth from an equirectangular picture (NASA Blue Marble is public domain),
+    with a thin blue air glow and a dark space shell so no sky shows. g.p(lat, lon, h=0) is a world point; g.pin(lat,
+    lon) drops a marker; g.route([(lat, lon), ...]) draws a line along great circles and returns it with .grow(frame,
+    amount 0..1) and .stops (how far along each waypoint is)."""
+    def __init__(self, at=(0, 0, 0), radius=1.0, image=None, space=(0.004, 0.008, 0.03), glow=1.0, lit_side=0.3):
+        self.at, self.R = Vector(at), radius
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=96, radius=radius, location=self.at); g = bpy.context.object; g.name = 'globe'
+        bpy.ops.object.shade_smooth(); self.obj = g
+        m = bpy.data.materials.new('earth'); nt = _nt(m); b = nt.nodes.get('Principled BSDF'); b.inputs['Roughness'].default_value = 1.0
+        if 'Specular IOR Level' in b.inputs: b.inputs['Specular IOR Level'].default_value = 0.0      # no sun glare on the sea
+        if image:
+            tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.expanduser(image)); tx.extension = 'REPEAT'
+            nt.links.new(tx.outputs['Color'], b.inputs['Base Color'])
+            dk = nt.nodes.new('ShaderNodeMix'); dk.data_type = 'RGBA'; dk.blend_type = 'MULTIPLY'; dk.inputs['Factor'].default_value = 1; dk.inputs['B'].default_value = (lit_side, lit_side, lit_side, 1)
+            nt.links.new(tx.outputs['Color'], dk.inputs['A']); nt.links.new(dk.outputs['Result'], b.inputs['Base Color'])
+            b.inputs['Emission Strength'].default_value = glow; nt.links.new(tx.outputs['Color'], b.inputs['Emission Color'])   # the night side still reads
+        g.data.materials.append(m)
+        # where does longitude 0 sit on this mesh? read it from the UVs, so pins and routes always land on the picture
+        uv = g.data.uv_layers.active.data; best = None
+        for lp in g.data.loops:
+            v = g.data.vertices[lp.vertex_index].co; u = uv[lp.index].uv
+            if abs(v.z) < radius * 0.03 and 0.2 < u.x < 0.8:
+                best = (math.atan2(v.y, v.x), u.x); break
+        self.lon0 = best[0] - (best[1] - 0.5) * 2 * math.pi if best else 0.0
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=radius * 1.035, location=self.at); a = bpy.context.object; a.name = 'air'
+        bpy.ops.object.shade_smooth(); a.data.materials.append(xray_material('air', (0.25, 0.55, 1.0), 1.6)); a.visible_shadow = False
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=radius * 14, location=self.at); s = bpy.context.object; s.name = 'space'
+        s.data.materials.append(mat('space', (0, 0, 0), rough=1, emit=space, emit_strength=1.0)); s.visible_shadow = False
+        for p in s.data.polygons: p.flip()
+
+    def p(self, lat, lon, h=0.0):
+        la, lo = math.radians(lat), math.radians(lon) + self.lon0
+        return self.at + Vector((math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la))) * (self.R * (1 + h))
+
+    def pin(self, lat, lon, size=0.012, col=(1, 1, 1)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=self.R * size, location=self.p(lat, lon, 0.006)); o = bpy.context.object
+        o.data.materials.append(mat('pin%s' % (col,), col, emit=col, emit_strength=4.0)); bpy.ops.object.shade_smooth(); o.name = 'pin'; return o
+
+    def route(self, stops, width=0.005, h=0.006, col=(1.0, 0.03, 0.03), glow=3.0, name='route'):
+        pts, marks, total = [], [0.0], 0.0
+        for (a, b) in zip(stops, stops[1:]):
+            A, B = ll(*a), ll(*b); ang = A.angle(B); n = max(2, int(math.degrees(ang) / 1.5))
+            for i in range(n + (1 if b is stops[-1] else 0)):
+                t = i / n; pts.append(((A * math.sin((1 - t) * ang) + B * math.sin(t * ang)) / math.sin(ang)).normalized())
+            total += ang; marks.append(total)
+        cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = self.R * width; cu.bevel_resolution = 3; cu.use_fill_caps = True
+        sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+        rot = Matrix.Rotation(self.lon0, 3, 'Z')
+        for q, d in zip(sp.points, pts): q.co = (*(self.at + (rot @ d) * self.R * (1 + h)), 1)
+        ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob)
+        ob.data.materials.append(mat(name + '-m', col, emit=col, emit_strength=glow)); cu.bevel_factor_end = 0.0
+        ob['stops'] = [m / total for m in marks]
+        return ob
+
+
+def grow(curve_obj, frame, amount):
+    """how much of a route (or any curve) is drawn at this frame, 0 to 1"""
+    curve_obj.data.bevel_factor_end = amount; curve_obj.data.keyframe_insert('bevel_factor_end', frame=frame)
+    ad = curve_obj.data.animation_data
+    if ad and ad.action:
+        for fc in _fcurves(ad.action):
+            for k in fc.keyframe_points: k.interpolation = 'LINEAR'

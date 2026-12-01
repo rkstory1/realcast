@@ -11,10 +11,10 @@ END = int(S.end * S.fps) + 1
 rc.scene(S, look='sky', floor=False)
 rc.lights(key_dir=(-30, 55), key_energy=2.0, rim=False, fill=0)
 bpy.context.scene.view_settings.exposure = -0.3
-rc.vignette(0.3)
+rc.vignette(0.3); rc.grade(1.3)
 bg = bpy.context.scene.world.node_tree.nodes
 for n in bg:
-    if n.type == 'VALTORGB': n.color_ramp.elements[0].color = (0.16, 0.50, 1.0, 1); n.color_ramp.elements[1].color = (0.05, 0.30, 0.85, 1)
+    if n.type == 'VALTORGB': n.color_ramp.elements[0].color = (0.10, 0.52, 1.0, 1); n.color_ramp.elements[1].color = (0.02, 0.30, 0.95, 1)
 
 # ================================================================ set 1: the finger ================================
 O = Vector((30, 0, 0))
@@ -55,7 +55,7 @@ sp1.location = sp1.location + Vector((0, 0, 0.30)); sp1.keyframe_insert('locatio
 bpy.ops.object.light_add(type='AREA', location=tip + side * 0.5 + Vector((0.2, 0, 0.25))); l1 = bpy.context.object; l1.data.energy = 9; l1.data.size = 0.6; rc._aim(l1, tip)
 
 # ================================================================ set 2: the skin ==================================
-sk = rc.Skin(thick=0.21)
+sk = rc.Skin(thick=0.21, tone=(0.84, 0.40, 0.28))
 bpy.ops.object.light_add(type='AREA', location=(0.1, -0.9, 0.25)); l2 = bpy.context.object; l2.data.energy = 14; l2.data.size = 1.2; rc._aim(l2, (0, 0, -0.05))
 sp = rc.splinter(Vector((0.0, -0.004, -0.022)), tilt=10)
 AX = Vector((math.sin(math.radians(10)), 0, math.cos(math.radians(10))))
@@ -72,9 +72,9 @@ rc.pinch(tw, t0, 0); rc.pinch(tw, t0 + 10, 0)
 for k in range(3):                                         # three tries
     rc.pinch(tw, t0 + 13 + k * 7, 1); rc.pinch(tw, t0 + 16 + k * 7, 0.2)
 # part 3: inflamed, then swelling
-sk.redden(1, 0); sk.redden(F('3:inflamed') - 4, 0); sk.redden(F('3:inflamed') + 14, 0.75); sk.redden(F('3:swell') + 20, 1.0)
-sk.swell(1, -0.006); sk.swell(F('3:swell') - 12, -0.006); sk.swell(F('3:swell') + 26, 0.06)
-sp_at(1, -0.022); sp_at(F('3:swell') - 12, -0.022); sp_at(F('3:swell') + 26, 0.012)
+sk.redden(1, 0); sk.redden(F('3:inflamed') - 4, 0); sk.redden(F('3:inflamed') + 14, 0.9); sk.redden(F('3:swell') + 20, 1.5)
+sk.swell(1, -0.006); sk.swell(F('3:inflamed') - 4, -0.006); sk.swell(F('3:swell') - 8, 0.035); sk.swell(F('3:swell') + 22, 0.085)
+sp_at(1, -0.022); sp_at(F('3:inflamed') - 4, -0.022); sp_at(F('3:swell') - 8, 0.0); sp_at(F('3:swell') + 22, 0.036)
 # part 4: pus builds up, pressure from every side
 pus = rc.particles((0.006, -0.008, -0.04), 90, F('4:pus') - 2, 60, T6 + 30, box=(0.06, 0.008, 0.10), size=(0.0018, 0.0042), seed=4, glow=3.0)
 pus2 = rc.particles((0.006, -0.008, -0.085), 45, F('4:builds'), 70, T6 + 30, box=(0.10, 0.008, 0.04), size=(0.0025, 0.0055), col=(0.6, 1.0, 0.1), seed=5, glow=2.5)
@@ -85,17 +85,17 @@ for sx in (-1, 1):
     rc.pulse(ar, F('4:pressure'), F('5:surface') + 10, (0, -0.03, -0.03))
     arrows.append(ar)
 # part 5: pushed back up
-sp_at(F('5:push') - 4, 0.012); sp_at(F('5:surface') + 8, 0.092)
+sp_at(F('5:push') - 4, 0.036); sp_at(F('5:surface') + 8, 0.115)
 # part 6: the swelling goes down, the tip is out, the tweezers take it
-sk.swell(T6 - 6, 0.06); sk.swell(F('6:days') + 14, 0.016)
-sk.redden(T6 - 6, 1.0); sk.redden(F('6:days') + 14, 0.55)
-sp_at(T6 - 6, 0.092); sp_at(F('6:days') + 14, 0.052)
+sk.swell(T6 - 6, 0.085); sk.swell(F('6:days') + 14, 0.022)
+sk.redden(T6 - 6, 1.5); sk.redden(F('6:days') + 14, 0.55)
+sp_at(T6 - 6, 0.115); sp_at(F('6:days') + 14, 0.058)
 tw2 = rc.tweezers(Vector((0.012, 0.0, 0.6)), length=0.5, gap=0.05); tw2[0].rotation_euler = (0, 0, 0.7)
 g0, g1 = F('6:hand'), F('6:back')
 for fr, z in ((1, 0.7), (g0 - 6, 0.7), (g0 + 8, 0.05), (g1, 0.05), (g1 + 16, 0.75)):
     tw2[0].location = Vector((0.012, 0.0, z)); tw2[0].keyframe_insert('location', frame=fr)
 rc.pinch(tw2, g0, 0); rc.pinch(tw2, g0 + 8, 0); rc.pinch(tw2, g0 + 13, 1)
-sp_at(g1, 0.052); sp_at(g1 + 16, 0.752)
+sp_at(g1, 0.058); sp_at(g1 + 16, 0.758)
 for o in (sp, tw[0], tw2[0]): rc.smooth(o)
 
 # ================================================================ the camera: six shots ============================
@@ -109,11 +109,11 @@ plan = [
          ('1:out+0.4', tip + side * 0.27 + Vector((0, 0, 0.02)), tip + Vector((0, 0, 0.0)))], {'lens': 60, 'fstop': 4, 'clip': 0.02}),
     (C2, [(C2, FRONT, LOOKF), (C3, FRONT_IN, LOOKF)], {'lens': 50, 'fstop': 5.6}),
     (C3, [(C3, TOP, LOOKT), ('3:start', TOP + Vector((-0.02, 0.05, -0.02)), LOOKT),
-          ('4:start', TOP + Vector((-0.05, 0.14, -0.06)), LOOKT + Vector((0, 0, 0.025)))], {'lens': 50, 'fstop': 3.2}),
+          ('4:start', TOP + Vector((-0.05, 0.14, -0.06)), LOOKT + Vector((0, 0, 0.025)))], {'lens': 50, 'fstop': 6.3}),
     (C4, [(C4, FRONT + Vector((0, 0.0, 0.03)), LOOKF + Vector((0, 0, 0.04))), ('4:pressure', FRONT_IN + Vector((0, 0.02, 0.03)), LOOKF + Vector((0, 0, 0.04))),
           ('5:push', FRONT_IN + Vector((0, 0.03, 0.04)), LOOKF + Vector((0, 0, 0.05))), ('5:surface+0.4', FRONT_IN + Vector((0, 0.0, 0.06)), LOOKF + Vector((0, 0, 0.075)))], {'lens': 50, 'fstop': 5.6}),
     (C6, [(C6, TOP + Vector((-0.04, 0.10, -0.05)), LOOKT + Vector((0, 0, 0.04))), ('6:hand', TOP + Vector((0.0, 0.14, -0.07)), LOOKT + Vector((0, 0, 0.045))),
-          (S.end, TOP + Vector((0.02, 0.10, -0.04)), LOOKT + Vector((0, 0, 0.06)))], {'lens': 50, 'fstop': 3.2}),
+          (S.end, TOP + Vector((0.02, 0.10, -0.04)), LOOKT + Vector((0, 0, 0.06)))], {'lens': 50, 'fstop': 6.3}),
 ]
 for cue, on in ((0, True), (C3, False), (C4, True), (C6, False)): sk.section(max(1, F(cue)), on)
 rc.shots(S, plan)

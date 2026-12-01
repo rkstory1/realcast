@@ -1,0 +1,110 @@
+{
+ "slug": "003-blood-vessels",
+ "title": "How Far Your Blood Vessels Reach",
+ "format": "short",
+ "voice": {
+  "provider": "elevenlabs",
+  "voice_id": "y0s2ExEMuum3muUnA6Zd",
+  "voice_b": "",
+  "model": "eleven_v4"
+ },
+ "wpm": 165,
+ "gap": 0.12,
+ "tail": 1.0,
+ "breaths": {},
+ "music": [
+  {
+   "file": "music/fragment.wav",
+   "from": 1
+  }
+ ],
+ "sfx": [
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "2:you",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "3:but",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "4:start",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "5:the",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "6:newer",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "7:and",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/shimmer.wav",
+   "at": "1:took",
+   "off": 0.0,
+   "peak": -20,
+   "len": 2.0
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "2:length",
+   "off": 0.0,
+   "peak": -17,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/bubble.wav",
+   "at": "4:new",
+   "off": -0.05,
+   "peak": -13
+  },
+  {
+   "file": "sfx/bubble.wav",
+   "at": "4:canyon",
+   "off": -0.05,
+   "peak": -13
+  },
+  {
+   "file": "sfx/bubble.wav",
+   "at": "4:going",
+   "off": -0.05,
+   "peak": -14
+  },
+  {
+   "file": "sfx/bubble.wav",
+   "at": "6:australia",
+   "off": -0.05,
+   "peak": -13
+  },
+  {
+   "file": "sfx/shimmer.wav",
+   "at": "7:packed",
+   "off": -0.1,
+   "peak": -20,
+   "len": 2.0
+  }
+ ]
+}

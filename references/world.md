@@ -103,6 +103,28 @@ swelling on "swell", pus on "pus", arrows on "pressure", the splinter rising on 
 pipe in a wall, a battery) follow the same idea: a block with a cut face, layers by depth, parts that move on words.
 Key every change twice: once just before it starts (the old value) and once where it ends.
 
+## Colour (rc.grade)
+`rc.grade(1.3)` after `rc.scene()` sets how rich the colours are (1.0 is plain Blender, 1.12 the default, 1.3 the
+punchy look of the big explainer channels). Check a still after: skin must stay skin, not orange. The first splinter
+render looked washed out next to the original until this went from 1.0 to 1.3 and the swelling got its own red.
+
+## The whole body's vessels, the Earth, a route (rc.vessel_body, rc.Globe)
+```python
+man = rc.Person('man', at=(-0.4, 0, 0)); man.pose(1, 'relaxed')
+ves = rc.vessel_body(man)                 # a body-shaped net of vessels, built from his bones as posed at frame 1
+ves.location = (0.84, 0, 0); ves.keyframe_insert('location', frame=F('1:body'))   # it steps out of him
+earth = rc.Globe((400, 0, 300), 1.0, '~/.realcast/assets/earth/earth16k-july.jpg')   # far from the other sets
+line = earth.route([(40.7, -74.0), (36.1, -112.1), (35.7, 139.7)])                  # (lat, lon) stops, great circles
+rc.grow(line, F('4:new'), 0.0); rc.grow(line, F('4:canyon'), line['stops'][1])     # drawn up to stop 1 on "canyon"
+pin = earth.pin(40.7, -74.0); rc.pop(pin, F('4:new'))
+cam = earth.p(30, -80, 0.75)              # a point 0.75 radius above lat 30, lon -80 (for camera keys)
+```
+The Earth picture is NASA Blue Marble (public domain): download the 21600 px file from science.nasa.gov and scale it
+to 16384 px. The globe lights itself a little so the night side still reads, and has no sun glare on the sea.
+`examples/blood-vessels/build.py` is the worked example: 3 sets (a man on a field, the field from the sky, the Earth)
+and 10 shots. From one place only about 140 degrees of the globe show, so a long route needs a camera that travels
+with the line.
+
 ## Captions
 Added after the render by `blender/captions.py` (render.sh does it): 1 to 2 words at a time, white with a black
 outline, never split across a comma or full stop. They are never blurred by focus and never hidden behind a hand.

@@ -3,6 +3,7 @@
   ./py fetch.py hdri studio_small_09      an HDRI (real light and background), 2k .hdr
   ./py fetch.py model wooden_table_02     a scanned model (glTF with its textures, real size in metres)
   ./py fetch.py texture brick_wall_001    a PBR texture set (diffuse, normal, roughness), 2k
+  ./py fetch.py earth july                the Earth for rc.Globe: NASA Blue Marble (public domain), 16384 px, about 15 MB
 Rule from the reference build: if a real version of a thing exists, download it; never model it by hand."""
 import json, os, sys, urllib.request
 API = 'https://api.polyhaven.com'
@@ -27,6 +28,13 @@ def main():
             hits = [k for k, v in items.items() if slug in k or any(slug in t for t in v.get('tags', []) + v.get('categories', []))]
             print(f'{kind}: ' + (', '.join(sorted(hits)[:40]) or '-'))
         return
+    if cmd == 'earth':
+        month = {'july': ('july', '200407'), 'december': ('december', '200412')}.get(slug, ('july', '200407'))
+        out = os.path.join(BASE, 'earth'); raw = os.path.join(out, f'{month[0]}.jpg'); fin = os.path.join(out, f'earth16k-{month[0]}.jpg')
+        dl(f'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/{month[0]}/world.topo.bathy.{month[1]}.3x21600x10800.jpg', raw)
+        if not os.path.exists(fin):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-vf', 'scale=16384:8192:flags=lanczos,eq=saturation=1.3:contrast=1.06', '-q:v', '2', fin], check=True)
+        print(fin); return
     kind = {'hdri': 'hdris', 'model': 'models', 'texture': 'textures'}[cmd]
     files = get(f'{API}/files/{slug}')
     out = os.path.join(BASE, kind, slug)

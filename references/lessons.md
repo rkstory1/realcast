@@ -23,3 +23,15 @@
 - A swelling made by moving vertices straight up looks like a cone. Use a spherical falloff.
 - Read stills from a fresh folder each pass; old stills in the same folder end up in the new sheet.
 - Close-up sets with few big meshes render at about 1 s a frame per worker, far faster than a full person.
+
+# Lessons from the third demo (1 Dec 2026, How Far Your Blood Vessels Reach)
+- Next to the original, our first splinter render looked low quality only because of colour: flat saturation and a
+  swelling that never turned red on top (the red zone was a sphere, so the raised skin left it). Grade first, and
+  measure falloffs flat, not in 3D.
+- A close-up between two legs shows nothing. Work out what the lens sees at that distance (at 50 mm, 1.2 m away, a
+  9:16 frame is only 0.5 m wide) before aiming at "the feet".
+- One big ground plane cut through a set 400 m away. Put far sets above or below the ground too, not only to the side.
+- A coloured shirt on the MakeHuman casual suit paints the whole outfit. Leave the outfit's own texture.
+- Random-walk branches clamped to a cylinder make boxes. Steer them back in and draw them as NURBS.
+- A text edit that cuts from "the first match" can cut inside a longer line. Run the build and read the error before
+  trusting new stills: a failed build leaves the old scene.blend, and the stills look like nothing changed.
