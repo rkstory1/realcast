@@ -21,7 +21,7 @@ from mathutils import Vector, noise
 import rc
 
 TONES = {   # base light, base dark, speckle dark, speckle light (linear RGB)
-    'tan': ((0.52, 0.26, 0.15), (0.33, 0.15, 0.085), (0.20, 0.08, 0.045), (0.60, 0.36, 0.25)),
+    'tan': ((0.50, 0.29, 0.19), (0.37, 0.20, 0.125), (0.22, 0.10, 0.06), (0.60, 0.40, 0.30)),
     'light': ((0.70, 0.40, 0.29), (0.58, 0.31, 0.22), (0.42, 0.20, 0.13), (0.78, 0.52, 0.42)),
     'deep': ((0.22, 0.10, 0.055), (0.13, 0.055, 0.03), (0.07, 0.03, 0.018), (0.30, 0.16, 0.10)),
 }
@@ -31,13 +31,15 @@ def _fr(S, c):
     return c if isinstance(c, int) else S.f(c)
 
 
-def daylight(S, sun=3.2, saturation=1.22, exposure=0.15, samples=64):
+def daylight(S, sun=5.0, sky_light=0.42, saturation=1.22, exposure=0.15, samples=64):
     """the bright sky-blue stage with a soft warm sun; no motion blur (a moving macro camera smears it)"""
     sc = rc.scene(S, look='sky', floor=False, samples=samples, motion_blur=False)
-    rc.lights(key_dir=(-40, 50), key_energy=sun, rim=False, fill=0)
+    L = rc.lights(key_dir=(-60, 34), key_energy=sun, rim=False, fill=0); L['key'].data.angle = math.radians(2.5)   # low and crisp: the thread casts a shadow
+    L['key'].data.shadow_maximum_resolution = 0.00002            # the default (1 mm) loses every shadow at macro scale
     rc.vignette(0.25); rc.grade(saturation)
     for n in sc.world.node_tree.nodes:
         if n.type == 'VALTORGB': n.color_ramp.elements[0].color = (0.30, 0.62, 1.0, 1); n.color_ramp.elements[1].color = (0.05, 0.36, 0.95, 1)
+        if n.type == 'MIX_RGB': n.inputs[1].default_value = (0.75 * sky_light, 0.82 * sky_light, 0.9 * sky_light, 1)   # less sky fill: shadows read
     sc.view_settings.exposure = exposure; sc.render.use_motion_blur = False
     sc.render.hair_type = 'STRIP'; sc.render.hair_subdiv = 2
     return sc
@@ -49,7 +51,7 @@ class Limb:
     tone: 'tan', 'light', 'deep'. hairs: fine hairs (0 for none). cut_len, gap and depth in metres."""
 
     def __init__(self, S, at=(0, 0, 0), r=0.040, length=0.40, cut_len=0.052, gap=0.0024, depth=0.003, wave=0.0018,
-                 segments=7, swell_h=0.0022, tone='tan', hairs=16000, hair_len=0.0035, hair_col=(0.05, 0.028, 0.018),
+                 segments=7, swell_h=0.0022, tone='tan', hairs=2500, hair_len=0.0018, hair_col=(0.13, 0.08, 0.05),
                  res=(620, 1000), seed=1, name='limb'):
         self.S = S; self.R = r; self.C = 0.0003; self.H = cut_len / 2; self.wave_a = wave
         self.G_OPEN, self.D_OPEN, self.G_SHUT, self.D_SHUT = gap, depth, 0.00025, 0.0006
@@ -87,8 +89,8 @@ class Limb:
             pst.type = 'HAIR'; pst.count = hairs; pst.use_advanced_hair = True; pst.hair_length = hair_len
             # with advanced hair the LENGTH is the velocity: at real scale these must be millimetres, or each hair is a metre long
             pst.emit_from = 'FACE'; pst.use_emit_random = True
-            pst.normal_factor = hair_len * 0.31; pst.factor_random = hair_len * 0.2; pst.object_align_factor = (hair_len * 0.09, hair_len * 0.97, 0.0)
-            pst.root_radius = 1.0; pst.tip_radius = 0.2; pst.radius_scale = 0.00003; pst.use_close_tip = True; pst.render_step = 4
+            pst.normal_factor = hair_len * 0.12; pst.factor_random = hair_len * 0.2; pst.object_align_factor = (hair_len * 0.09, hair_len * 0.97, 0.0)
+            pst.root_radius = 1.0; pst.tip_radius = 0.1; pst.radius_scale = 0.000013; pst.use_close_tip = True; pst.render_step = 4
             ps.particle_system.vertex_group_density = 'hair'; ps.particle_system.seed = seed
             ob.data.materials.append(rc.mat(f'{name}-hair', hair_col, rough=0.4)); pst.material = 2
 
@@ -219,6 +221,10 @@ class Limb:
         col = mix(lo, hi, mr(blot.outputs['Fac'], 0.32, 0.68))
         col = mix(col, sd, mr(speck.outputs['Distance'], 0.0, 0.2, 0.85, 0.0))
         col = mix(col, sl, mr(speck2.outputs['Distance'], 0.0, 0.10, 0.45, 0.0))
+        foll = tex('ShaderNodeTexVoronoi', 260.0, Randomness=1.0)               # hair follicles: tiny dark dots, sparse
+        col = mix(col, sd, mr(foll.outputs['Distance'], 0.0, 0.07, 0.75, 0.0))
+        dry = tex('ShaderNodeTexNoise', 22.0, Detail=6.0, Roughness=0.7)       # dry, paler patches
+        col = mix(col, tuple(min(1, c * 1.35 + 0.04) for c in hi), mr(dry.outputs['Fac'], 0.55, 0.75, 0.0, 0.45))
         col = mix(col, (0.55, 0.10, 0.08), mul(mr(attr('flush'), 0.0, 1.0, 0.0, 0.55), ctl('red', 1.0)))
         col = mix(col, (0.50, 0.11, 0.17), mul(mr(attr('flush'), 0.05, 0.7, 0.0, 0.85), ctl('pink', 0.0)))
         fn = tex('ShaderNodeTexNoise', 1200.0, Detail=5.0, Roughness=0.6)
@@ -230,10 +236,12 @@ class Limb:
         wn = tex('ShaderNodeTexNoise', 800.0, Detail=2.0)
         warp = Nn.new('ShaderNodeVectorMath'); warp.operation = 'MULTIPLY_ADD'; Ll.new(wn.outputs['Color'], warp.inputs[0])
         warp.inputs[1].default_value = (0.0009,) * 3; Ll.new(tc.outputs['Object'], warp.inputs[2]); Ll.new(warp.outputs[0], crease.inputs['Vector'])
-        fine = tex('ShaderNodeTexNoise', 3500.0, Detail=2.0)
-        h = mul(mr(pores.outputs['Distance'], 0.0, 0.2), mr(crease.outputs['Distance'], 0.0, 0.05, 0.6, 1.0))
-        h2 = Nn.new('ShaderNodeMath'); h2.operation = 'MULTIPLY_ADD'; Ll.new(fine.outputs['Fac'], h2.inputs[0]); h2.inputs[1].default_value = 0.35; Ll.new(h, h2.inputs[2])
-        bm = Nn.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.5; bm.inputs['Distance'].default_value = 0.00008
+        fine = tex('ShaderNodeTexNoise', 2600.0, Detail=3.0, Roughness=0.7)
+        grain = tex('ShaderNodeTexVoronoi', 1700.0, Randomness=1.0)               # fine sandy bumps, the texture of real skin up close
+        h = mul(mr(pores.outputs['Distance'], 0.0, 0.2), mr(crease.outputs['Distance'], 0.0, 0.05, 0.88, 1.0))
+        h = mul(h, mr(grain.outputs['Distance'], 0.0, 0.55, 1.0, 0.55))
+        h2 = Nn.new('ShaderNodeMath'); h2.operation = 'MULTIPLY_ADD'; Ll.new(fine.outputs['Fac'], h2.inputs[0]); h2.inputs[1].default_value = 0.7; Ll.new(h, h2.inputs[2])
+        bm = Nn.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.75; bm.inputs['Distance'].default_value = 0.0001
         Ll.new(h2.outputs[0], bm.inputs['Height']); Ll.new(bm.outputs[0], b.inputs['Normal'])
         rough = mix((0.5, 0.5, 0.5), (0.66, 0.66, 0.66), mr(pores.outputs['Distance'], 0.0, 0.2, 1.0, 0.0))
         Ll.new(mix(rough, (0.14, 0.14, 0.14), attr('wound')), b.inputs['Roughness'])

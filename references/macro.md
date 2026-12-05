@@ -6,9 +6,11 @@ stitches, a bite, a rash, a splinter seen from outside, a burn, a blister. Use `
 the story happens **under** it.
 
 ## What the look is (and what it is not)
-- **Bright, not moody.** Plain daylight, a soft warm sun and the sky-blue stage behind the limb. A first test with
+- **Bright, not moody.** Plain daylight, a warm sun low enough that every stitch casts a shadow, little sky fill, and
+  the sky-blue stage behind the limb. A first test with
   dark, low warm light and shallow focus looked like a stock medical photo, not like the channel.
-- **The limb is real; the story is painted.** Tanned, speckled skin with coarse pores and short dark hair, at real
+- **The limb is real; the story is painted.** Skin with a fine sandy grain, faint follicle dots and almost no visible
+  hair up close (a few fine, short, light hairs; never a dark fur), at real
   scale (1 unit = 1 metre), against bold, simple story colours that each mean one thing:
   - thick white thread (about 1 mm across), sewn diagonally down the cut
   - swollen edges: puffy and magenta-pink

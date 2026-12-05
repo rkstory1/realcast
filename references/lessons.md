@@ -47,3 +47,8 @@
 - A thread that runs under the skin must go deeper than it is thick, or it pokes out as little hooks.
 - No free human-skin macro texture exists on ambientCG or Poly Haven. The procedural skin in macro.py (pores, crease
   net, blotches, speckles) is enough at Short size. Human Materials 1 (CC0, Sketchfab) needs a sign-in.
+- Rahat's check after the first macro example: too much hair, and it did not look real (16,000 dark 3.5 mm hairs
+  made a fur fringe on the limb's edges). The reference has almost no visible hair up close; its skin reads through a
+  fine sandy grain. Defaults are now 2,500 fine, short, light hairs, a grain bump and follicle dots.
+- Eevee's sun shadow is limited to `shadow_maximum_resolution` (1 mm by default), so threads 1 mm above the skin cast no
+  shadow. Set it to 0.00002 at macro scale, and dim the sky's light so the shadows read.
