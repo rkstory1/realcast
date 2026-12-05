@@ -35,3 +35,15 @@
 - Random-walk branches clamped to a cylinder make boxes. Steer them back in and draw them as NURBS.
 - A text edit that cuts from "the first match" can cut inside a longer line. Run the build and read the error before
   trusting new stills: a failed build leaves the old scene.blend, and the stills look like nothing changed.
+
+# Lessons from the macro tests (5 Dec 2026, stitches on a forearm)
+- Cycles looked almost the same as Eevee on our scenes and was 5 to 10 times slower. Realism came from the skin, the
+  scale and the story colours, not the renderer.
+- The first "realistic" try guessed the big channels were dark and moody (low warm light, shallow focus). They are
+  bright: daylight, sky-blue stage, bold story colours. Study the reference frame by frame before choosing a look.
+- Particle hair with `use_advanced_hair` takes its length from the velocity factors, not `hair_length`. At real scale
+  `normal_factor` must be about 0.001; at 0.3 each hair was a metre long and streaked the whole frame, sky included.
+- Turn motion blur off for moving macro cameras: at a few centimetres away a slow push smears everything.
+- A thread that runs under the skin must go deeper than it is thick, or it pokes out as little hooks.
+- No free human-skin macro texture exists on ambientCG or Poly Haven. The procedural skin in macro.py (pores, crease
+  net, blotches, speckles) is enough at Short size. Human Materials 1 (CC0, Sketchfab) needs a sign-in.

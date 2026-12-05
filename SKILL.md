@@ -109,7 +109,13 @@ on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, 
   particles and pressure arrows, all on spoken words.
   The third, `examples/blood-vessels/build.py`, has three sets: a person, a football field from the sky and the Earth
   with a route (`rc.vessel_body`, `rc.Globe`).
+  The fourth, `examples/stitches-macro/build.py`, is the **surface-macro look** (`blender/macro.py`, read
+  `references/macro.md`): a real-scale tanned forearm against the sky, a needle sewing a running stitch that closes
+  the cut, swelling, a yellow layer, collagen, red-orange new tissue, the thread coming out and a scar, on one set
+  with seven shots. Use it when the story happens on the skin; use `rc.Skin` when it happens under it.
 - **Colour:** `rc.grade(1.3)` gives the rich colour of the big channels. Check skin on a still after changing it.
+- **Story colours are bold and mean one thing each** (white thread, pink swelling, yellow seal, red-orange new
+  tissue). The look is bright daylight on the sky stage, never dark and moody.
 - **Something new about every 1.5 seconds**, on its word: a pose, a face, a part turning to glass, a label, an object.
 - **If a real one exists, download it** (`./py fetch.py search lamp`, then `fetch.py model ...`): Poly Haven is CC0.
   Build by hand only what no library has (the inside of a joint, a bubble, a glowing path).
@@ -158,6 +164,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | File | Does |
 |---|---|
 | `blender/rc.py` | The engine: Story (cue words to frames), scene and look, Person (MPFB people, poses, ARKit faces, talk), xray_hand, capsule, Skin (cut-away block that swells and reddens), splinter, tweezers, particles, arrow, pulse, pop, shots (cuts on words), vignette, grade (colour), vessel_body, Globe with pins and routes, grow, labels via mat/show/fade, Poly Haven models and HDRIs, camera, lights |
+| `blender/macro.py` | The surface-macro look: daylight, Limb (real-scale skin patch with a cut that opens, closes in pieces, swells, story colours, hair), riders on the skin, RunningStitch with needle, bridges, tissue, shrink |
 | `blender/stills.py`, `blender/captions.py` | Half-size stills at given seconds; the caption track (Blender text, rendered once per caption) |
 | `scripts/setup.sh` | check, install, new, demo, doctor |
 | `scripts/render.sh` | Parallel resumable render, captions and mix to out/video.mp4 |
@@ -167,4 +174,5 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `templates/project/` | A new Short: the demo's build.py, script.md, brief.md, project.json, upload.md |
 | `examples/splinter/` | The second worked example: 2 sets, 5 shots, cut-away skin, particles, arrows |
 | `examples/blood-vessels/` | The third worked example: 3 sets, 10 shots, a body of vessels, a football field, the Earth and a route |
-| `references/` | format.md (the format, measured), script.md (the formula), world.md (engine guide), sound.md, lessons.md |
+| `examples/stitches-macro/` | The fourth worked example: the surface-macro look, one set, 7 shots, sewing to scar |
+| `references/` | format.md (the format, measured), macro.md (the surface-macro look), script.md (the formula), world.md (engine guide), sound.md, lessons.md |

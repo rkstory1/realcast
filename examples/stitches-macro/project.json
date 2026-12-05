@@ -1,0 +1,157 @@
+{
+ "slug": "004-stitches",
+ "title": "How Stitches Really Work",
+ "format": "short",
+ "voice": {
+  "provider": "elevenlabs",
+  "voice_id": "y0s2ExEMuum3muUnA6Zd",
+  "voice_b": "",
+  "model": "eleven_v4"
+ },
+ "wpm": 165,
+ "gap": 0.12,
+ "tail": 1.0,
+ "breaths": {
+  "2": 0.25
+ },
+ "music": [
+  {
+   "file": "music/fragment.wav",
+   "from": 1
+  }
+ ],
+ "sfx": [
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "1:doctor",
+   "off": -0.5,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "1:needle",
+   "off": -0.05,
+   "peak": -15
+  },
+  {
+   "file": "sfx/squish.wav",
+   "at": "1:sews",
+   "off": 0.0,
+   "peak": -18,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "2:But",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/inflate.wav",
+   "at": "2:hold",
+   "off": -0.05,
+   "peak": -19
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "3:Your",
+   "off": -0.45,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/shimmer.wav",
+   "at": "3:red",
+   "off": -0.1,
+   "peak": -22,
+   "len": 2.0
+  },
+  {
+   "file": "sfx/inflate.wav",
+   "at": "3:swollen",
+   "off": -0.2,
+   "peak": -17
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "3:as",
+   "off": -0.4,
+   "peak": -16,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/fizz.wav",
+   "at": "3:blood",
+   "off": 0.0,
+   "peak": -21
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "4:Then",
+   "off": -0.4,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/shimmer.wav",
+   "at": "4:fibers",
+   "off": -0.1,
+   "peak": -20,
+   "len": 2.4
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "5:New",
+   "off": -0.4,
+   "peak": -16,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/fizz.wav",
+   "at": "5:vessels",
+   "off": 0.0,
+   "peak": -21
+  },
+  {
+   "file": "sfx/squish.wav",
+   "at": "5:fills",
+   "off": -0.1,
+   "peak": -17,
+   "len": 1.6
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "6:After",
+   "off": -0.4,
+   "peak": -15,
+   "len": 1.2
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "6:thread",
+   "off": 0.0,
+   "peak": -16
+  },
+  {
+   "file": "sfx/clink.wav",
+   "at": "6:comes",
+   "off": 0.05,
+   "peak": -17
+  },
+  {
+   "file": "sfx/bubble.wav",
+   "at": "6:out",
+   "off": 0.0,
+   "peak": -14
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": "6:And",
+   "off": -0.4,
+   "peak": -16,
+   "len": 1.2
+  }
+ ]
+}
