@@ -120,7 +120,9 @@ pin = earth.pin(40.7, -74.0); rc.pop(pin, F('4:new'))
 cam = earth.p(30, -80, 0.75)              # a point 0.75 radius above lat 30, lon -80 (for camera keys)
 ```
 The Earth picture is NASA Blue Marble (public domain): download the 21600 px file from science.nasa.gov and scale it
-to 16384 px. The globe lights itself a little so the night side still reads, and has no sun glare on the sea.
+to 16384 px. For clouds, `fetch.py clouds x` gets an 8k cloud map (Solar System Scope, CC BY 4.0, so credit it in
+the description) for `rc.Globe(..., clouds=path, cloud_cut=0.45)`; a lower `cloud_cut` shows more cloud. For a
+bright daylight Earth use `lit_side=0.85, glow=0.42, air=0.9, air_h=1.022`. The globe lights itself a little so the night side still reads, and has no sun glare on the sea.
 `examples/blood-vessels/build.py` is the worked example: 3 sets (a man on a field, the field from the sky, the Earth)
 and 10 shots. From one place only about 140 degrees of the globe show, so a long route needs a camera that travels
 with the line.

@@ -108,7 +108,10 @@ on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, 
   worked example, `examples/splinter/build.py`, shows shots, a cut-away block of skin (`rc.Skin`), tweezers, glowing
   particles and pressure arrows, all on spoken words.
   The third, `examples/blood-vessels/build.py`, has three sets: a person, a football field from the sky and the Earth
-  with a route (`rc.vessel_body`, `rc.Globe`).
+  with a route. Its vessels are `blender/vessels.py`: `vs.Net(person)` is a fine net of trunks and capillaries that
+  hug the skin, so the body, fingers and toes read; it drains into one line and grows back part by part on words.
+  `rc.Globe(..., clouds=...)` is a daylight Earth with clouds, and `vs.chase` + `vs.ride` make a camera that rides
+  the growing tip of a route with the line always pointing up the frame.
   The fourth, `examples/stitches-macro/build.py`, is the **surface-macro look** (`blender/macro.py`, read
   `references/macro.md`): a real-scale tanned forearm against the sky, a needle sewing a running stitch that closes
   the cut, swelling, a yellow layer, collagen, red-orange new tissue, the thread coming out and a scar, on one set
@@ -165,6 +168,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 |---|---|
 | `blender/rc.py` | The engine: Story (cue words to frames), scene and look, Person (MPFB people, poses, ARKit faces, talk), xray_hand, capsule, Skin (cut-away block that swells and reddens), splinter, tweezers, particles, arrow, pulse, pop, shots (cuts on words), vignette, grade (colour), vessel_body, Globe with pins and routes, grow, labels via mat/show/fade, Poly Haven models and HDRIs, camera, lights |
 | `blender/macro.py` | The surface-macro look: daylight, Limb (real-scale skin patch with a cut that opens, closes in pieces, swells, story colours, hair), riders on the skin, RunningStitch with needle, bridges, tissue, shrink |
+| `blender/vessels.py` | Net (a fine vessel net in a person's exact shape: trunks to every finger and toe, capillaries along the skin; drain, grow by part), along/drawn/tip for routes, chase + ride (a camera that rides a route's tip) |
 | `blender/stills.py`, `blender/captions.py` | Half-size stills at given seconds; the caption track (Blender text, rendered once per caption) |
 | `scripts/setup.sh` | check, install, new, demo, doctor |
 | `scripts/render.sh` | Parallel resumable render, captions and mix to out/video.mp4 |
@@ -173,6 +177,6 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `scripts/mix.py`, `sfx.py`, `gap.py`, `voiceband.py`, `srt.py`, `flicker.py`, `ytsearch.py`, `sheet.sh` | Sound, captions file, checks, research |
 | `templates/project/` | A new Short: the demo's build.py, script.md, brief.md, project.json, upload.md |
 | `examples/splinter/` | The second worked example: 2 sets, 5 shots, cut-away skin, particles, arrows |
-| `examples/blood-vessels/` | The third worked example: 3 sets, 10 shots, a body of vessels, a football field, the Earth and a route |
+| `examples/blood-vessels/` | The third worked example: 3 sets, 11 shots, a vessel net that drains into a line, a football field, a daylight Earth and a chase along the route |
 | `examples/stitches-macro/` | The fourth worked example: the surface-macro look, one set, 7 shots, sewing to scar |
 | `references/` | format.md (the format, measured), macro.md (the surface-macro look), script.md (the formula), world.md (engine guide), sound.md, lessons.md |

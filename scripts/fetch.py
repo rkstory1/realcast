@@ -1,6 +1,7 @@
 """fetch.py: free CC0 assets from Poly Haven (polyhaven.com, no account, no attribution needed) into ~/.realcast/assets.
   ./py fetch.py search kitchen            list models, HDRIs and textures whose names or tags match
   ./py fetch.py hdri studio_small_09      an HDRI (real light and background), 2k .hdr
+  ./py fetch.py clouds x                  an 8k cloud map for rc.Globe (CC BY 4.0: credit Solar System Scope)
   ./py fetch.py model wooden_table_02     a scanned model (glTF with its textures, real size in metres)
   ./py fetch.py texture brick_wall_001    a PBR texture set (diffuse, normal, roughness), 2k
   ./py fetch.py earth july                the Earth for rc.Globe: NASA Blue Marble (public domain), 16384 px, about 15 MB
@@ -35,6 +36,10 @@ def main():
         if not os.path.exists(fin):
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-vf', 'scale=16384:8192:flags=lanczos,eq=saturation=1.3:contrast=1.06', '-q:v', '2', fin], check=True)
         print(fin); return
+    if cmd == 'clouds':          # 8k cloud cover for rc.Globe(clouds=...). Solar System Scope, CC BY 4.0: credit it
+        fin = os.path.join(BASE, 'earth', '8k_earth_clouds.jpg')
+        if not os.path.exists(fin): dl('https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg', fin)
+        print(fin); print('credit in the description: Cloud texture by Solar System Scope (CC BY 4.0)'); return
     kind = {'hdri': 'hdris', 'model': 'models', 'texture': 'textures'}[cmd]
     files = get(f'{API}/files/{slug}')
     out = os.path.join(BASE, kind, slug)

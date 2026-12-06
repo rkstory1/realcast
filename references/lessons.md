@@ -52,3 +52,19 @@
   fine sandy grain. Defaults are now 2,500 fine, short, light hairs, a grain bump and follicle dots.
 - Eevee's sun shadow is limited to `shadow_maximum_resolution` (1 mm by default), so threads 1 mm above the skin cast no
   shadow. Set it to 0.00002 at macro scale, and dim the sky's light so the shadows read.
+
+# Lessons from the blood vessels v2 (6 Dec 2026, a remake of the third demo)
+- Next to the original, our first vessel body read as a thick wire cage: vessels grown from bone lines fill the limb
+  like a tube. Vessels that run along the skin (a walk a few mm under the posed body mesh) show the outline of the
+  body, and the eye reads it as a person. `vessels.Net` does that; 3,000 to 4,000 vessels, 1 to 1.5 mm thick, is
+  see-through at full body. 8,000 read as a solid red suit.
+- Read the body with its clothes cut-outs and subdivision off (`MASK` modifiers named `Delete.*`), or the net has holes
+  where the shirt and shoes were.
+- Build the net from a pose with open, spread hands (an extra pose key before frame 1), or the fingers merge into a
+  mitten. Even then, film the hand from in front and to the side, not from above.
+- A camera above a globe and looking ahead sees mostly space: at 0.3 radius up, the horizon is 40 degrees below level.
+  Look down at the tip (about 60 degrees) and key the camera's roll so the line points up the frame (`vs.ride`); a
+  Track To camera rolls with the world's up and the line runs sideways.
+- Fast globe moves smear with the scene's motion blur. Key `render.motion_blur_shutter` down for those shots only.
+- The project's `bl` runner pointed at an old dev copy of the engine (`_tools/realcast-dev`). New engine files were
+  "not found" until it pointed at `~/.claude/skills/realcast/blender`.

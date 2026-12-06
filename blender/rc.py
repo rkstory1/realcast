@@ -1070,7 +1070,8 @@ class Globe:
     with a thin blue air glow and a dark space shell so no sky shows. g.p(lat, lon, h=0) is a world point; g.pin(lat,
     lon) drops a marker; g.route([(lat, lon), ...]) draws a line along great circles and returns it with .grow(frame,
     amount 0..1) and .stops (how far along each waypoint is)."""
-    def __init__(self, at=(0, 0, 0), radius=1.0, image=None, space=(0.004, 0.008, 0.03), glow=1.0, lit_side=0.3):
+    def __init__(self, at=(0, 0, 0), radius=1.0, image=None, space=(0.004, 0.008, 0.03), glow=1.0, lit_side=0.3,
+                 clouds=None, cloud_h=0.008, cloud_cut=0.45, air=1.6, air_h=1.035):
         self.at, self.R = Vector(at), radius
         bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=96, radius=radius, location=self.at); g = bpy.context.object; g.name = 'globe'
         bpy.ops.object.shade_smooth(); self.obj = g
@@ -1090,8 +1091,20 @@ class Globe:
             if abs(v.z) < radius * 0.03 and 0.2 < u.x < 0.8:
                 best = (math.atan2(v.y, v.x), u.x); break
         self.lon0 = best[0] - (best[1] - 0.5) * 2 * math.pi if best else 0.0
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=radius * 1.035, location=self.at); a = bpy.context.object; a.name = 'air'
-        bpy.ops.object.shade_smooth(); a.data.materials.append(xray_material('air', (0.25, 0.55, 1.0), 1.6)); a.visible_shadow = False
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=radius * air_h, location=self.at); a = bpy.context.object; a.name = 'air'
+        bpy.ops.object.shade_smooth(); a.data.materials.append(xray_material('air', (0.25, 0.55, 1.0), air)); a.visible_shadow = False
+        if clouds:                                        # a white cloud shell, its picture used as see-through
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=192, ring_count=96, radius=radius * (1 + cloud_h), location=self.at); c = bpy.context.object
+            c.name = 'clouds'; bpy.ops.object.shade_smooth(); c.rotation_euler = g.rotation_euler; c.visible_shadow = False
+            cm = bpy.data.materials.new('clouds'); cn = _nt(cm); cb = cn.nodes.get('Principled BSDF'); cb.inputs['Roughness'].default_value = 1.0
+            cb.inputs['Base Color'].default_value = (1, 1, 1, 1)
+            if 'Specular IOR Level' in cb.inputs: cb.inputs['Specular IOR Level'].default_value = 0.0
+            ct = cn.nodes.new('ShaderNodeTexImage'); ct.image = bpy.data.images.load(os.path.expanduser(clouds)); ct.image.colorspace_settings.name = 'Non-Color'
+            cr = cn.nodes.new('ShaderNodeMapRange'); cr.inputs['From Min'].default_value = cloud_cut; cr.inputs['To Max'].default_value = 0.85
+            cn.links.new(ct.outputs['Color'], cr.inputs['Value']); cn.links.new(cr.outputs['Result'], cb.inputs['Alpha'])
+            cb.inputs['Emission Color'].default_value = (1, 1, 1, 1); cb.inputs['Emission Strength'].default_value = glow * 0.5
+            if hasattr(cm, 'surface_render_method'): cm.surface_render_method = 'BLENDED'
+            c.data.materials.append(cm); self.clouds = c
         bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=radius * 14, location=self.at); s = bpy.context.object; s.name = 'space'
         s.data.materials.append(mat('space', (0, 0, 0), rough=1, emit=space, emit_strength=1.0)); s.visible_shadow = False
         for p in s.data.polygons: p.flip()
