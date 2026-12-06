@@ -96,3 +96,15 @@
 - Labels for a top-down camera need their own up axis (`up=(0, 1, 0)`) or they read mirrored; and set visible_shadow
   off, or 3 m letters throw shadows over the set.
 - sfx.py cues are spoken words: 'N:start' is not a word. Use each part's first word.
+
+# Lessons from the blank round short (7 Dec 2026, "Could You Tell If You Fired the Blank?")
+- A person holding a long prop needs both hands on it. Do not guess arm angles: grid search upperarm and lowerarm
+  angles so the wrist tails land on the grip and the forend (`examples/blank-round/aim.py`), save them to aim.json,
+  and render front, side and back views before building shots. Keep the prop axis close to the body (about 10 cm in)
+  and the butt at shoulder height, or the far hand cannot reach.
+- `Person.world(bone)` gives the REST position, not the posed one. For a hand position after a pose, update the view
+  layer and read the pose bone (`arm.pose.bones['wrist.R'].tail`, through `matrix_world`).
+- Five copies of one downloaded model: import it once, move it to its own collection, and use empties with
+  `instance_type='COLLECTION'`. Parent each empty to the wrist keeping `matrix_world`, so the recoil pose moves it.
+- A shot that shows a person being shot is out. Show the shooters from behind, the cartridges, the bench test and the
+  shoulder; the story still reads.

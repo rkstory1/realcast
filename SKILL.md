@@ -125,6 +125,11 @@ on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, 
   from an HDRI and four sets far apart on it (a man and a toenail clipper, a glass tank on a table, two drained
   Olympic pools on a deck that fill with a pile of clippings, and a 1:1000 sea with the Manhattan outline and an island
   that grows), thousands of clippings scattered by geometry nodes, counters, and a nail growing on the toe and finger.
+  The seventh, `examples/blank-round/build.py`, is **people holding real props in a pose** (a Poly Haven rifle
+  instanced five times and parented to the wrist, arm angles found by `aim.py`, a grid search that puts both hands
+  on the rifle and writes `aim.json`): a firing squad in an open field seen from behind, a volley, a rack of twelve
+  rifles, live and blank cartridges on a table, a bench test of a live round against a blank with recoil arrows,
+  a gas puff and a slow bullet, a shoulder ring for the kick, and a wax bullet. The target is never shown.
 - **Colour:** `rc.grade(1.3)` gives the rich colour of the big channels. Check skin on a still after changing it.
 - **Story colours are bold and mean one thing each** (white thread, pink swelling, yellow seal, red-orange new
   tissue). The look is bright daylight on the sky stage, never dark and moody.
@@ -190,6 +195,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `examples/splinter/` | The second worked example: 2 sets, 5 shots, cut-away skin, particles, arrows |
 | `examples/armor-bullets/` | The fifth worked example: one castle yard from an HDRI, 3 sets, 11 shots: a knight, a gunsmith, mail in macro, a proof test, a rifle bullet through the plate |
 | `examples/toenail-island/` | The sixth worked example: one beach, 4 sets, 16 shots: a toe clipped, a clipping sinking in a tank, 82 billion clippings counted, two Olympic pools filling, a Manhattan-size island growing over 1,000 years |
+| `examples/blank-round/` | The seventh worked example: one field, 4 sets, 16 shots: five riflemen with posed rifles, a volley, a rack of twelve, a glowing blank, a bench test of live vs blank recoil, a wax bullet |
 | `examples/blood-vessels/` | The third worked example: 3 sets, 11 shots, a vessel net that drains into a line, a football field, a daylight Earth and a chase along the route |
 | `examples/stitches-macro/` | The fourth worked example: the surface-macro look, one set, 7 shots, sewing to scar |
 | `references/` | format.md (the format, measured), macro.md (the surface-macro look), script.md (the formula), world.md (engine guide), sound.md, lessons.md |
