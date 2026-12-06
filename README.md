@@ -1,8 +1,9 @@
 # realcast
 
-A free Claude Code skill that makes realistic 3D explainer Shorts in real Blender: a real-looking person on a clean
-sky-blue stage, one smooth camera, skin that turns to glowing glass so you see the bones and joints inside, captions on
-every word. From a topic to a finished 1080x1920 MP4 on your own computer. No AI video generator, no paid course.
+A free Claude Code skill that makes realistic 3D explainer Shorts in real Blender: real-looking people on a clean
+sky-blue stage or in a real place, smooth cameras that cut on the spoken word, skin that turns to glowing glass so you
+see the bones inside, polished steel, chain mail, a whole Earth from space, and captions on every word. From a topic to
+a finished 1080x1920 MP4 on your own computer. No AI video generator, no paid course.
 
 ![demo](docs/demo.jpg)
 
