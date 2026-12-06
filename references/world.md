@@ -142,6 +142,21 @@ ar.dent(stand_plate, p, f0, f1); ar.mark(p, normal, frame); ar.ripple(plate, p, 
 A forward-pointing right arm on the MPFB rig is `{'upperarm01.R': (60, 0, 40), 'lowerarm01.R': (5, 0, 0)}` (found by a
 search over angles; positive X brings the arm forward). A person can move between sets with `pose(frame, {'loc': ..., 'turn': ...})`.
 
+## Big numbers at real scale (nails.py)
+```python
+import nails as nl
+KER = nl.keratin(); c = nl.clipping('c', KER, big=True)          # one clipping, convex side +Y, about 15 mm
+coll = nl.variants(KER, n=6); nl.scatter(plane, coll, density=2600, scale=1.0)   # thousands, by geometry nodes
+glass, frame = nl.tank(at, 0.30, 0.18, 0.32)                     # see-through glass with black edges
+objs, lo, hi = nl.olympic_pool((300, 0, 0)); nl.deck('deck', x0, x1, y0, y1, holes, nl.concrete())
+pts = nl.manhattan(scale=0.001); nl.outline('mh', pts, at, 0.4, GOLD); nl.polygon('isle', pts, at, PILE)
+nl.label('2 POOLS', p, 1.2, m, f0, f1, 'lab-pools', up=(0, 1, 0))   # glowing text, pops in and out
+root, hinge, lever = nl.clipper(); nl.snap(hinge, lever, frame)   # jaws at the origin, +X
+```
+Put each set far from the others on the same HDRI ground (the HDRI ground disc is about 80 m across, so a set of 50 m
+pools goes at x=300 on its own deck). A pile that grows is a box whose mesh runs from z=0 to 2 with its origin at the
+floor, keyed on scale z.
+
 ## Captions
 Added after the render by `blender/captions.py` (render.sh does it): 1 to 2 words at a time, white with a black
 outline, never split across a comma or full stop. They are never blurred by focus and never hidden behind a hand.

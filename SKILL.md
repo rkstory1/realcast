@@ -121,6 +121,10 @@ on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, 
   (`blender/armor.py`): a mirror-steel breastplate shaped to the person, a breastplate on a stand, a macro patch of
   real interlinked mail rings, a pistol held in the hand, muzzle flash and smoke, balls and bullets in slow motion,
   dents, a glowing proof mark, a hit spreading over the steel, sparks, and a bullet punching through.
+  The sixth, `examples/toenail-island/build.py`, is a **what-if with real numbers** (`blender/nails.py`): one beach
+  from an HDRI and four sets far apart on it (a man and a toenail clipper, a glass tank on a table, two drained
+  Olympic pools on a deck that fill with a pile of clippings, and a 1:1000 sea with the Manhattan outline and an island
+  that grows), thousands of clippings scattered by geometry nodes, counters, and a nail growing on the toe and finger.
 - **Colour:** `rc.grade(1.3)` gives the rich colour of the big channels. Check skin on a still after changing it.
 - **Story colours are bold and mean one thing each** (white thread, pink swelling, yellow seal, red-orange new
   tissue). The look is bright daylight on the sky stage, never dark and moody.
@@ -174,6 +178,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `blender/rc.py` | The engine: Story (cue words to frames), scene and look, Person (MPFB people, poses, ARKit faces, talk), xray_hand, capsule, Skin (cut-away block that swells and reddens), splinter, tweezers, particles, arrow, pulse, pop, shots (cuts on words), vignette, grade (colour), vessel_body, Globe with pins and routes, grow, labels via mat/show/fade, Poly Haven models and HDRIs, camera, lights |
 | `blender/macro.py` | The surface-macro look: daylight, Limb (real-scale skin patch with a cut that opens, closes in pieces, swells, story colours, hair), riders on the skin, RunningStitch with needle, bridges, tissue, shrink |
 | `blender/armor.py` | Armour and weapons: steel, cuirass (breastplate shaped to a person, half=True for a plate alone), freeze, stand, MailPatch (real rings, spread), arrow, lead_ball (flattens), spitzer, early_pistol, bench, fly, flash, dent, ripple, mark, sparks |
+| `blender/nails.py` | What-if props at real scale: keratin, clipping (crescent nail), variants + scatter (thousands by geometry nodes), pile_material, box, tank (glass with a black frame), olympic_pool, deck (a floor with holes), concrete, table, sea, label (any up axis, no shadow), manhattan outline, clipper + snap, glow |
 | `blender/vessels.py` | Net (a fine vessel net in a person's exact shape: trunks to every finger and toe, capillaries along the skin; drain, grow by part), along/drawn/tip for routes, chase + ride (a camera that rides a route's tip) |
 | `blender/stills.py`, `blender/captions.py` | Half-size stills at given seconds; the caption track (Blender text, rendered once per caption) |
 | `scripts/setup.sh` | check, install, new, demo, doctor |
@@ -184,6 +189,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `templates/project/` | A new Short: the demo's build.py, script.md, brief.md, project.json, upload.md |
 | `examples/splinter/` | The second worked example: 2 sets, 5 shots, cut-away skin, particles, arrows |
 | `examples/armor-bullets/` | The fifth worked example: one castle yard from an HDRI, 3 sets, 11 shots: a knight, a gunsmith, mail in macro, a proof test, a rifle bullet through the plate |
+| `examples/toenail-island/` | The sixth worked example: one beach, 4 sets, 16 shots: a toe clipped, a clipping sinking in a tank, 82 billion clippings counted, two Olympic pools filling, a Manhattan-size island growing over 1,000 years |
 | `examples/blood-vessels/` | The third worked example: 3 sets, 11 shots, a vessel net that drains into a line, a football field, a daylight Earth and a chase along the route |
 | `examples/stitches-macro/` | The fourth worked example: the surface-macro look, one set, 7 shots, sewing to scar |
 | `references/` | format.md (the format, measured), macro.md (the surface-macro look), script.md (the formula), world.md (engine guide), sound.md, lessons.md |

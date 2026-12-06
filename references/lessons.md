@@ -81,3 +81,18 @@
 - Mirror steel makes a dent look like a hole. Keep dents small (2 cm wide, 3 mm deep) and ring them with a glow.
 - A plate on a stand must be the breastplate alone, or the camera behind it sees the backplate instead of the hole.
 - `Person.world()` reads `matrix_world`: update the view layer after placing the person, or it reads the origin.
+
+# Lessons from the toenail short (6 Dec 2026, "Could Everyone's Toenails Build an Island?")
+- Eevee glass and water made with transmission render as nothing when the camera looks through two walls. Use a
+  little alpha (glass about 0.1, water about 0.3, tinted blue) and black bars on every edge so the tank reads (`nl.tank`).
+- `primitive_cube_add(location=...)` then `transform_apply(scale=True)` can leave the vertices in world space in some
+  calls: a box keyed at `location` then sat twice as far away (x=600, not 300). Recentre the mesh by its own vertices
+  before keying scale, and check with the world bounding box on the saved scene.
+- `./bl script.py` runs Blender with no file. To inspect scene.blend run Blender with the file:
+  `"$(cat ~/.realcast/blender)" -b scene.blend -P tests/dbg.py`.
+- Making materials before `rc.Person` fails ("StructRNA Material removed"): MPFB purges orphan materials. Make them after.
+- Pose keys far apart drift: give every neutral pose the full REST (spine, neck, head, fingers), and key 'turn' or
+  'loc' changes as a pair one frame apart, or he spins slowly across a whole part.
+- Labels for a top-down camera need their own up axis (`up=(0, 1, 0)`) or they read mirrored; and set visible_shadow
+  off, or 3 m letters throw shadows over the set.
+- sfx.py cues are spoken words: 'N:start' is not a word. Use each part's first word.
