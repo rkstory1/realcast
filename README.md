@@ -31,7 +31,7 @@ Works on macOS (Apple Silicon or Intel) and Linux. Windows: use WSL.
 The skill: MIT. Blender and MPFB: GPL (free to use for any video). MakeHuman assets and Poly Haven assets: CC0, no
 credit needed. Use only music you have the rights to.
 
-## Three worked examples
+## Worked examples
 
 - `templates/project/` : Why Knuckles Pop. One place, one continuous camera, a hand that turns to glass.
 - `examples/splinter/` : How a Splinter Comes Out. Two sets, five shots that cut on words, a cut-away block of skin
@@ -40,3 +40,17 @@ credit needed. Use only music you have the rights to.
 - `examples/blood-vessels/` : How Far Your Blood Vessels Reach. Three sets, ten shots: a man on a football field with
   a body-shaped net of vessels beside him, the field from the sky, and the Earth with a line drawn around it on the
   spoken place names (`rc.vessel_body`, `rc.Globe`, `rc.grow`).
+- `examples/stitches-macro/` : the macro look. A close shot of real-looking skin with fine hair, grain and follicles
+  for stitches and wounds.
+- `examples/armor-bullets/` : Could a Knight's Armor Stop a Bullet? A real castle yard from a Poly Haven HDRI
+  (`rc.hdri_world`), a knight in a polished breastplate, a smith who fires a pistol at it, dents, a proof mark and a
+  modern bullet punching through (`armor.py`).
+
+## Shorts made with it
+
+Every finished Short, full MP4s in the [showcase release](https://github.com/rkstory1/realcast/releases/tag/showcase).
+
+| 001 Wrinkly fingers | 002 Splinter | 003 Blood vessels | 004 Stitches | 005 Blood vessels v2 | 006 Armor vs bullets |
+|---|---|---|---|---|---|
+| ![](docs/shorts/001.jpg) | ![](docs/shorts/002.jpg) | ![](docs/shorts/003.jpg) | ![](docs/shorts/004.jpg) | ![](docs/shorts/005.jpg) | ![](docs/shorts/006.jpg) |
+| [39 s](https://github.com/rkstory1/realcast/releases/download/showcase/001-wrinkly-fingers.mp4) | [27 s](https://github.com/rkstory1/realcast/releases/download/showcase/002-splinter.mp4) | [33 s](https://github.com/rkstory1/realcast/releases/download/showcase/003-blood-vessels.mp4) | [31 s](https://github.com/rkstory1/realcast/releases/download/showcase/004-stitches.mp4) | [33 s](https://github.com/rkstory1/realcast/releases/download/showcase/005-blood-vessels-v2.mp4) | [38 s](https://github.com/rkstory1/realcast/releases/download/showcase/006-armor-bullets.mp4) |
