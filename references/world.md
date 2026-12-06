@@ -127,6 +127,21 @@ bright daylight Earth use `lit_side=0.85, glow=0.42, air=0.9, air_h=1.022`. The 
 and 10 shots. From one place only about 140 degrees of the globe show, so a long route needs a camera that travels
 with the line.
 
+## A real place, armour and weapons (rc.hdri_world, armor.py)
+```python
+rc.scene(S, floor=False)
+rc.hdri_world('~/.realcast/assets/hdris/teutonic_castle_moat/teutonic_castle_moat_4k.hdr')   # sky, walls, ground, sun
+import armor as ar
+plate = ar.cuirass(man)                     # mirror-steel breastplate and backplate, rides spine03
+bp = ar.cuirass(man, 'bp', half=True); stand_plate = ar.freeze(bp); ar.stand((7, 3, 0), stand_plate)
+mail = ar.MailPatch((-6, 4, 1.25), w=0.3, h=0.28); mail.spread(f0, f1, (0.012, 0.004))   # real rings in macro
+pistol = ar.early_pistol()                  # muzzle at its origin, +X; parent it to wrist.R (bone parent)
+ar.flash(muzzle, direction, frame); ar.fly(ball, [(frame, point), ...])
+ar.dent(stand_plate, p, f0, f1); ar.mark(p, normal, frame); ar.ripple(plate, p, f0, f1); ar.sparks(p, frame)
+```
+A forward-pointing right arm on the MPFB rig is `{'upperarm01.R': (60, 0, 40), 'lowerarm01.R': (5, 0, 0)}` (found by a
+search over angles; positive X brings the arm forward). A person can move between sets with `pose(frame, {'loc': ..., 'turn': ...})`.
+
 ## Captions
 Added after the render by `blender/captions.py` (render.sh does it): 1 to 2 words at a time, white with a black
 outline, never split across a comma or full stop. They are never blurred by focus and never hidden behind a hand.

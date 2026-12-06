@@ -68,3 +68,16 @@
 - Fast globe moves smear with the scene's motion blur. Key `render.motion_blur_shutter` down for those shots only.
 - The project's `bl` runner pointed at an old dev copy of the engine (`_tools/realcast-dev`). New engine files were
   "not found" until it pointed at `~/.claude/skills/realcast/blender`.
+
+# Lessons from the armour short (6 Dec 2026, "Could a Knight's Armor Stop a Bullet?")
+- A breastplate made from the body's own skin (pushed out and thickened) keeps the chest and nipples: it reads as a
+  silver t-shirt. Measure the torso's width and depth per height, then build a smooth superellipse shell with a centre
+  ridge, a neckline and armholes (`armor.cuirass`). Bone-parent it; plate does not bend.
+- Steel in front of a flat blue sky looks like white plastic. A real HDRI place gives the mirror something to show,
+  and roughness about 0.13 makes it read as polished armour. Project the HDRI onto the ground plane from the height it
+  was shot at, so people stand on its own ground and cast shadows (`rc.hdri_world`).
+- On a 9:16 frame the 36 mm sensor is the height, so a 50 mm lens sees only about 20 cm across at 45 cm. Check the
+  scale on a still before trusting distances; our first proof-test shots were twice too close.
+- Mirror steel makes a dent look like a hole. Keep dents small (2 cm wide, 3 mm deep) and ring them with a glow.
+- A plate on a stand must be the breastplate alone, or the camera behind it sees the backplate instead of the hole.
+- `Person.world()` reads `matrix_world`: update the view layer after placing the person, or it reads the origin.

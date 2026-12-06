@@ -1141,3 +1141,44 @@ def grow(curve_obj, frame, amount):
     if ad and ad.action:
         for fc in _fcurves(ad.action):
             for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+
+
+def hdri_world(path, strength=1.0, turn=0.0, height=1.7, ground=True, radius=80.0, sun=True, sun_energy=4.0):
+    """A real place from a Poly Haven HDRI: the sky and walls as the background and reflections, plus a ground plane
+    that shows the HDRI's own ground projected from the height it was shot at (so people stand on the real ground and
+    cast shadows on it), and a sun lamp lined up with the brightest point of the HDRI. turn spins the place (degrees).
+    Call after scene(..., floor=False). Returns (ground, sun)."""
+    import numpy as np
+    s = bpy.context.scene; w = s.world; nt = w.node_tree; N, L = nt.nodes, nt.links
+    for n in list(N): N.remove(n)
+    img = bpy.data.images.load(os.path.expanduser(path), check_existing=True)
+    out = N.new('ShaderNodeOutputWorld'); bg = N.new('ShaderNodeBackground'); bg.inputs[1].default_value = strength
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(turn))
+    env = N.new('ShaderNodeTexEnvironment'); env.image = img
+    L.new(tc.outputs['Generated'], mp.inputs[0]); L.new(mp.outputs[0], env.inputs[0]); L.new(env.outputs[0], bg.inputs[0]); L.new(bg.outputs[0], out.inputs[0])
+    gnd = sl = None
+    if ground:
+        bpy.ops.mesh.primitive_circle_add(vertices=96, radius=radius, fill_type='NGON', location=(0, 0, 0)); gnd = bpy.context.object; gnd.name = 'hdri-ground'
+        m = bpy.data.materials.new('hdri-ground'); gnd.data.materials.append(m)
+        gn = _nt(m); G, GL = gn.nodes, gn.links; b = G.get('Principled BSDF'); b.inputs['Roughness'].default_value = 0.95
+        geo = G.new('ShaderNodeNewGeometry')
+        sub = G.new('ShaderNodeVectorMath'); sub.operation = 'SUBTRACT'; sub.inputs[1].default_value = (0, 0, height)
+        GL.new(geo.outputs['Position'], sub.inputs[0])
+        rot = G.new('ShaderNodeVectorRotate'); rot.rotation_type = 'Z_AXIS'; rot.inputs['Angle'].default_value = math.radians(turn); rot.invert = False
+        GL.new(sub.outputs[0], rot.inputs['Vector'])
+        nrm = G.new('ShaderNodeVectorMath'); nrm.operation = 'NORMALIZE'; GL.new(rot.outputs[0], nrm.inputs[0])
+        e2 = G.new('ShaderNodeTexEnvironment'); e2.image = img; GL.new(nrm.outputs[0], e2.inputs['Vector'])
+        # the HDRI ground already holds the sun's light: show it mostly as emission, keep a little diffuse for shadows
+        dim = G.new('ShaderNodeMixRGB'); dim.blend_type = 'MULTIPLY'; dim.inputs[0].default_value = 1.0; dim.inputs[2].default_value = (0.55, 0.55, 0.55, 1)
+        GL.new(e2.outputs[0], dim.inputs[1]); GL.new(dim.outputs[0], b.inputs['Base Color'])
+    if sun:
+        px = np.array(img.pixels[:]).reshape(img.size[1], img.size[0], 4)[::8, ::8, :3].sum(axis=2)
+        yy, xx = np.unravel_index(np.argmax(px), px.shape)
+        u = xx / px.shape[1]; v = yy / px.shape[0]                                 # pixels start at the bottom row
+        lon = (0.5 - u) * 2 * math.pi - math.radians(turn); lat = (v - 0.5) * math.pi
+        d = Vector((math.cos(lat) * math.cos(lon), math.cos(lat) * math.sin(lon), math.sin(lat)))
+        bpy.ops.object.light_add(type='SUN'); sl = bpy.context.object; sl.name = 'hdri-sun'
+        sl.data.energy = sun_energy; sl.data.angle = math.radians(1.5); sl.data.color = (1.0, 0.96, 0.9)
+        sl.rotation_mode = 'QUATERNION'; sl.rotation_quaternion = (-d).to_track_quat('-Z', 'Y')
+        print('hdri sun dir', tuple(round(c, 2) for c in d))
+    return gnd, sl
