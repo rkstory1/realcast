@@ -132,3 +132,19 @@
   32 / 16 / 12 samples. 16 samples matched 32 by eye at 1:1 and in frame-to-frame shimmer (PSNR 40.7 vs 40.9 dB).
 - 1, 2 and 3 workers rendered 36 frames in 124, 120 and 126 s: the GPU is the limit, so use one worker.
 - Raytracing resolution 1 (full) was slower and no better than the default 2.
+
+# Lessons from the jaw bone short (8 Dec 2026, "Why Your Jawbone Disappears After You Lose a Tooth")
+- A cross-section that shrinks: build the outline as points, extrude it into a slab, and give the slab one shape
+  key built from the same outline at the smaller size. Key the panels on its cut face (spongy bone, gum) the same
+  way, so everything shrinks together on one word (`examples/jaw-bone/build.py`, `slab` and `shrink`).
+- Draw a socket, new bone or a filling as thin panels just in front of the cut face (y a hair below 0); a boolean
+  hole is slower and shimmers.
+- Grains poured with keyed scale: if a later key sets scale again (a shrink on a later word), the earlier pour key
+  can be undone. Keep every scale key of one object in one function and check the last key's frame.
+- A Poly Haven statue (bull_head is bronze) reads as a real animal once every material is swapped for one matte
+  brown hide (roughness about 0.7, no metal).
+- Sets far apart on one axis still show up in the far background of a long lens. Put each set on its own axis
+  (x 20, x -20, x 40) and check a still of each shot for a far object.
+- Labels near the frame edge on a pushing camera end up cut. Put them above the subject's centre, not to the side.
+- Clear out/stills before `./bl stills`, or old stills land in the new sheets.
+- yt-dlp may not be installed: read the reference page in Chrome for the title and the idea; never copy its shots.

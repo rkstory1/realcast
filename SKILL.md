@@ -135,6 +135,11 @@ on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, 
   a cotton ball and then straight with a pad and a green arrow; a cut-away `rc.Skin` block with a see-through vein,
   a needle through the back wall, a tiny hole leaking blood until a clot seals it; and a macro `mc.Limb` with a
   bruise put into its skin material that turns purple, green and yellow on the words.
+  The ninth, `examples/jaw-bone/build.py`, is a **cut-away diagram set**: a jaw ridge cross-section built as an
+  extruded outline with one shape key (full to shrunk), a spongy-bone panel and a gum band on the cut face, a molar
+  pulled out, a socket drawn as dark panels, 380 bone grains poured in, cyan bone cells, a titanium screw turning in
+  and a crown landing; plus a Poly Haven bull head recoloured to living brown, and a rabbit leg bone with a titanium
+  chamber that will not come out.
 - **Colour:** `rc.grade(1.3)` gives the rich colour of the big channels. Check skin on a still after changing it.
 - **Story colours are bold and mean one thing each** (white thread, pink swelling, yellow seal, red-orange new
   tissue). The look is bright daylight on the sky stage, never dark and moody.
@@ -203,6 +208,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `examples/toenail-island/` | The sixth worked example: one beach, 4 sets, 16 shots: a toe clipped, a clipping sinking in a tank, 82 billion clippings counted, two Olympic pools filling, a Manhattan-size island growing over 1,000 years |
 | `examples/blank-round/` | The seventh worked example: one field, 4 sets, 16 shots: five riflemen with posed rifles, a volley, a rack of twelve, a glowing blank, a bench test of live vs blank recoil, a wax bullet |
 | `examples/blood-test-bruise/` | The eighth worked example: 3 sets, 11 shots: a posed arm with a syringe and a cotton pad, a cut-away vein with a needle, a leaking hole and a clot, a macro bruise that changes colour |
+| `examples/jaw-bone/` | The ninth worked example: 3 sets, 9 shots: a jaw cross-section that shrinks on a shape key, a tooth pulled, grains poured into the socket, bone cells, a titanium screw and crown, a cow, a rabbit bone with a stuck titanium chamber |
 | `examples/blood-vessels/` | The third worked example: 3 sets, 11 shots, a vessel net that drains into a line, a football field, a daylight Earth and a chase along the route |
 | `examples/stitches-macro/` | The fourth worked example: the surface-macro look, one set, 7 shots, sewing to scar |
 | `references/` | format.md (the format, measured), macro.md (the surface-macro look), script.md (the formula), world.md (engine guide), sound.md, lessons.md |
