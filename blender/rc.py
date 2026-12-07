@@ -80,7 +80,7 @@ LOOKS = {
 }
 
 
-def scene(S, look='sky', w=1080, h=1920, samples=20, hdri=None, floor=True, motion_blur=True):
+def scene(S, look='sky', w=1080, h=1920, samples=16, hdri=None, floor=True, motion_blur=True):
     """Clean scene: Eevee, 9:16, AgX colour, soft shadows, a sky-blue gradient world (or a real HDRI), a floor that
     fades into the background, bloom, vignette, grain. Returns the scene."""
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)

@@ -7,7 +7,7 @@
 - Fading the whole skin to show a hand inside made the face flicker and glitch. Only the hand is swapped for a glass
   copy (mask modifiers keyed on and off).
 - AgX turned the sky-blue stage grey. Khronos PBR Neutral keeps it bright and the skin natural.
-- 48 render samples looked the same as 16 and took three times as long. Default is 20.
+- 48 render samples looked the same as 16 and took three times as long. Default is 16 (rc.scene and macro.daylight).
 - MakeHuman casual suits 02, 04 and some female suits carry the MakeHuman logo; check every outfit in a still.
 - Independent test (30 Nov 2026): a fresh agent with only this skill made "Why Fingers Wrinkle in Water" (its own
   topic, facts from Biology Letters 2013, Poly Haven table, bowls and a rubber duck, an x-ray hand with vessels and
@@ -124,3 +124,11 @@
 - A bruise on `mc.Limb` is easiest inside its skin material: a noise-wobbled radial falloff times an 'amount' value,
   mixed by multiply with an RGB node, both keyed on the words (purple, green, yellow, then fade).
 - Keep the puncture tiny on a macro limb (cut_len about 1 mm): the default cut reads as an odd nub.
+
+# Render speed test (7 Dec 2026, on 009)
+- Time one frame inside one Blender session after a warm-up render (`tests/bench.py` idea): separate `blender -b`
+  runs are noisy because shader compiling lands in the first frames.
+- Per frame at 1080x1920: person 2.5 / 1.6 / 1.3 s, skin cut-away 3.5 / 2.3 / 1.7 s, macro limb 6.9 / 4.1 / 3.0 s at
+  32 / 16 / 12 samples. 16 samples matched 32 by eye at 1:1 and in frame-to-frame shimmer (PSNR 40.7 vs 40.9 dB).
+- 1, 2 and 3 workers rendered 36 frames in 124, 120 and 126 s: the GPU is the limit, so use one worker.
+- Raytracing resolution 1 (full) was slower and no better than the default 2.

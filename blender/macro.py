@@ -31,7 +31,7 @@ def _fr(S, c):
     return c if isinstance(c, int) else S.f(c)
 
 
-def daylight(S, sun=5.0, sky_light=0.42, saturation=1.22, exposure=0.15, samples=64):
+def daylight(S, sun=5.0, sky_light=0.42, saturation=1.22, exposure=0.15, samples=16):
     """the bright sky-blue stage with a soft warm sun; no motion blur (a moving macro camera smears it)"""
     sc = rc.scene(S, look='sky', floor=False, samples=samples, motion_blur=False)
     L = rc.lights(key_dir=(-60, 34), key_energy=sun, rim=False, fill=0); L['key'].data.angle = math.radians(2.5)   # low and crisp: the thread casts a shadow

@@ -9,7 +9,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.getc
 import rc, macro as mc, nails as nl
 
 S = rc.Story('timeline.json'); F = S.f
-sc = mc.daylight(S, samples=32)
+sc = mc.daylight(S)
 FNT = nl.font()
 man =  rc.Person('man', at=(0, 0, 0), outfit=['male_casualsuit04', 'shoes02'], shirt=(0.05, 0.10, 0.20))
 # (materials must be made after the person: MPFB purges orphan materials)

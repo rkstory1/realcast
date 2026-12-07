@@ -156,11 +156,12 @@ tracks the user has the rights to (YouTube Audio Library is free). `./py mix.py 
 ## Step 7. Render
 
 ```
-bash render.sh            # 1080x1920: frames in parallel Blender workers, captions, mix -> out/video.mp4
-bash render.sh 50 3       # a half-size preview with 3 workers, about 4x faster
+bash render.sh                 # 1080x1920: frames, captions, mix -> out/video.mp4
+SAMPLES=8 bash render.sh 50    # a half-size, low-sample preview, about 6x faster
 ```
 Run it in the background and tell the user how long (the 39 s demo: 35 minutes at full size, 15 at half size, on
-an M2 Pro Mac mini). It is resumable: frames already on disk are skipped. Then `./py flicker.py out/video.mp4` and stills every 2 s
+an M2 Pro Mac mini). It is resumable: frames already on disk are skipped. Keep 16 samples and one worker: 32 samples took 70% longer
+and looked the same, and more workers do not help because Eevee already fills the GPU. Then `./py flicker.py out/video.mp4` and stills every 2 s
 from the final file, read once more. Phone copy: `ffmpeg -i out/video.mp4 -crf 26 -preset slow out/phone.mp4`.
 
 ## Step 8. Package (gate)

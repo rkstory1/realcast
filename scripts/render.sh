@@ -1,15 +1,17 @@
 #!/bin/bash
-# render.sh [scale%] [workers]: scene.blend -> out/frames (PNG), in parallel Blender workers, then the caption track and
+# render.sh [scale%] [workers]: scene.blend -> out/frames (PNG), then the caption track and
 # the final MP4 with the mix (or silent when there is no mix yet). Resumable: frames already on disk are skipped.
-#   bash render.sh          1080x1920, 2 workers         bash render.sh 50   a quick half-size preview
+#   bash render.sh          1080x1920, 1 worker          bash render.sh 50   a quick half-size preview
+#   SAMPLES=8 bash render.sh 50   a faster preview: overrides the scene's Eevee samples (default: keep the scene's)
+# One worker: Eevee keeps the GPU full, so 2 or 3 workers were no faster on an M2 Pro (7 Dec 2026, 124/120/126 s for 36 frames).
 set -e
 SELF="$(python3 -c "import os,sys;print(os.path.realpath(sys.argv[1]))" "$0")"; SKILL="$(cd "$(dirname "$SELF")/.." && pwd)"; B="${BLENDER:-$(cat ~/.realcast/blender 2>/dev/null || echo blender)}"
-PCT=${1:-100}; WK=${2:-2}
+PCT=${1:-100}; WK=${2:-1}; SMP=""; [ -n "$SAMPLES" ] && SMP=";s.eevee.taa_render_samples=$SAMPLES"
 END=$("$B" -b scene.blend --python-expr "import bpy;print('END',bpy.context.scene.frame_end)" 2>/dev/null | awk '/^END/{print $2}')
 mkdir -p out/frames
 echo "rendering $END frames at $PCT% with $WK workers"
 for w in $(seq 0 $((WK-1))); do
-  "$B" -b scene.blend --python-expr "import bpy;s=bpy.context.scene;s.render.resolution_percentage=$PCT;s.render.use_overwrite=False;s.render.use_placeholder=True;s.render.image_settings.file_format='PNG'" \
+  "$B" -b scene.blend --python-expr "import bpy;s=bpy.context.scene;s.render.resolution_percentage=$PCT;s.render.use_overwrite=False;s.render.use_placeholder=True;s.render.image_settings.file_format='PNG'$SMP" \
     -o "//out/frames/f####" -s $((1+w)) -e $END -j $WK -a > out/render-$w.log 2>&1 &
 done
 wait

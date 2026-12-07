@@ -47,8 +47,8 @@ rc.shots(S, plan, drift=0.0005)                  # macro: opts {'lens': 40, 'fst
   3 cm up and 6 cm back at 45 mm. f/11 keeps the cut sharp and blurs the far arm. `drift` must be under a millimetre.
 
 ## Cost
-About 11 s a frame at 64 samples and full size on an M2 Pro Mac mini (180 frames in 34 minutes, one worker). A 31 s
-Short is about 1.5 to 2 hours with `render.sh`'s parallel workers. Cycles was tried: it looked almost the same and
+`daylight()` now defaults to 16 samples: about 4 s a frame for a macro limb at full size on an M2 Pro Mac mini (it
+was 64 samples and about 11 s a frame, with no visible gain). More workers do not help. Cycles was tried: it looked almost the same and
 was 5 to 10 times slower. Stay in Eevee.
 
 ## Not done yet (add when a Short needs it)
