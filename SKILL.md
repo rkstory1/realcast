@@ -130,6 +130,11 @@ on "twenty minutes", a second person on "doctor", a prize on "prize". Study it, 
   on the rifle and writes `aim.json`): a firing squad in an open field seen from behind, a volley, a rack of twelve
   rifles, live and blank cartridges on a table, a bench test of a live round against a blank with recoil arrows,
   a gas puff and a slow bullet, a shoulder ring for the kick, and a wax bullet. The target is never shown.
+  The eighth, `examples/blood-test-bruise/build.py`, mixes **all three looks in one Short**: a man in a tee with
+  his arm held out palm up (angles from a grid search, `armsearch.py`), a syringe at the inner elbow, the arm bent on
+  a cotton ball and then straight with a pad and a green arrow; a cut-away `rc.Skin` block with a see-through vein,
+  a needle through the back wall, a tiny hole leaking blood until a clot seals it; and a macro `mc.Limb` with a
+  bruise put into its skin material that turns purple, green and yellow on the words.
 - **Colour:** `rc.grade(1.3)` gives the rich colour of the big channels. Check skin on a still after changing it.
 - **Story colours are bold and mean one thing each** (white thread, pink swelling, yellow seal, red-orange new
   tissue). The look is bright daylight on the sky stage, never dark and moody.
@@ -196,6 +201,7 @@ themselves. Settings: not made for kids; altered or synthetic content: yes (the 
 | `examples/armor-bullets/` | The fifth worked example: one castle yard from an HDRI, 3 sets, 11 shots: a knight, a gunsmith, mail in macro, a proof test, a rifle bullet through the plate |
 | `examples/toenail-island/` | The sixth worked example: one beach, 4 sets, 16 shots: a toe clipped, a clipping sinking in a tank, 82 billion clippings counted, two Olympic pools filling, a Manhattan-size island growing over 1,000 years |
 | `examples/blank-round/` | The seventh worked example: one field, 4 sets, 16 shots: five riflemen with posed rifles, a volley, a rack of twelve, a glowing blank, a bench test of live vs blank recoil, a wax bullet |
+| `examples/blood-test-bruise/` | The eighth worked example: 3 sets, 11 shots: a posed arm with a syringe and a cotton pad, a cut-away vein with a needle, a leaking hole and a clot, a macro bruise that changes colour |
 | `examples/blood-vessels/` | The third worked example: 3 sets, 11 shots, a vessel net that drains into a line, a football field, a daylight Earth and a chase along the route |
 | `examples/stitches-macro/` | The fourth worked example: the surface-macro look, one set, 7 shots, sewing to scar |
 | `references/` | format.md (the format, measured), macro.md (the surface-macro look), script.md (the formula), world.md (engine guide), sound.md, lessons.md |

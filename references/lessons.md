@@ -108,3 +108,19 @@
   `instance_type='COLLECTION'`. Parent each empty to the wrist keeping `matrix_world`, so the recoil pose moves it.
 - A shot that shows a person being shot is out. Show the shooters from behind, the cartridges, the bench test and the
   shoulder; the story still reads.
+
+# Lessons from the blood test short (7 Dec 2026, "Why Your Arm Bruises After a Blood Test")
+- MPFB outfit `male_casualsuit04` is the short-sleeve tee (the others cover the inner elbow). `shirt=` recolours the
+  whole suit, jeans included: pick one colour that works for both (navy).
+- An arm held straight out, palm up, is not guessable from bone names. Grid search upperarm and lowerarm angles and
+  score where the hand and the inner elbow face (`examples/blood-test-bruise/armsearch.py`). The palm turn is the
+  lowerarm's Y angle (about -70).
+- `rc.show` on an empty does not hide its children: loop over `obj.children_recursive` when showing a built prop.
+- `rc.mat(name)` returns the existing material, and every `rc.arrow` uses 'arrow'. Give two arrows of different
+  colours their own glow materials, or recolouring one turns all of them green.
+- A needle inside an opaque vein vanishes. Make the vein a little see-through (alpha about 0.6).
+- Emissive labels next to glossy skin smear in its reflection, and DOF blurs them on macro shots. Set the labels'
+  `visible_glossy = False` and use no fstop on the limb shots.
+- A bruise on `mc.Limb` is easiest inside its skin material: a noise-wobbled radial falloff times an 'amount' value,
+  mixed by multiply with an RGB node, both keyed on the words (purple, green, yellow, then fade).
+- Keep the puncture tiny on a macro limb (cut_len about 1 mm): the default cut reads as an odd nub.

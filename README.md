@@ -50,12 +50,14 @@ credit needed. Use only music you have the rights to.
   sinking in a tank, 82 billion clippings counted, two Olympic pools filling and a Manhattan-size island growing (`nails.py`).
 - `examples/blank-round/` : Could You Tell If You Fired the Blank? Five riflemen holding real rifles in a posed aim
   (`aim.py`), a volley, a glowing blank cartridge, a live round against a blank on a test bench, and a wax bullet.
+- `examples/blood-test-bruise/` : Why Your Arm Bruises After a Blood Test. A posed arm with a syringe and a cotton
+  pad, a cut-away vein with a needle and a leaking hole that a clot seals, and a macro bruise turning purple, green, yellow.
 
 ## Shorts made with it
 
 Every finished Short, full MP4s in the [showcase release](https://github.com/rkstory1/realcast/releases/tag/showcase).
 
-| 001 Wrinkly fingers | 002 Splinter | 003 Blood vessels | 004 Stitches | 005 Blood vessels v2 | 006 Armor vs bullets | 007 Toenail island | 008 Blank round |
-|---|---|---|---|---|---|---|---|
-| ![](docs/shorts/001.jpg) | ![](docs/shorts/002.jpg) | ![](docs/shorts/003.jpg) | ![](docs/shorts/004.jpg) | ![](docs/shorts/005.jpg) | ![](docs/shorts/006.jpg) | ![](docs/shorts/007.jpg) | ![](docs/shorts/008.jpg) |
-| [39 s](https://github.com/rkstory1/realcast/releases/download/showcase/001-wrinkly-fingers.mp4) | [27 s](https://github.com/rkstory1/realcast/releases/download/showcase/002-splinter.mp4) | [33 s](https://github.com/rkstory1/realcast/releases/download/showcase/003-blood-vessels.mp4) | [31 s](https://github.com/rkstory1/realcast/releases/download/showcase/004-stitches.mp4) | [33 s](https://github.com/rkstory1/realcast/releases/download/showcase/005-blood-vessels-v2.mp4) | [38 s](https://github.com/rkstory1/realcast/releases/download/showcase/006-armor-bullets.mp4) | [43 s](https://github.com/rkstory1/realcast/releases/download/showcase/007-toenail-island.mp4) | [42 s](https://github.com/rkstory1/realcast/releases/download/showcase/008-blank-round.mp4) |
+| 001 Wrinkly fingers | 002 Splinter | 003 Blood vessels | 004 Stitches | 005 Blood vessels v2 | 006 Armor vs bullets | 007 Toenail island | 008 Blank round | 009 Blood test bruise |
+|---|---|---|---|---|---|---|---|---|
+| ![](docs/shorts/001.jpg) | ![](docs/shorts/002.jpg) | ![](docs/shorts/003.jpg) | ![](docs/shorts/004.jpg) | ![](docs/shorts/005.jpg) | ![](docs/shorts/006.jpg) | ![](docs/shorts/007.jpg) | ![](docs/shorts/008.jpg) | ![](docs/shorts/009.jpg) |
+| [39 s](https://github.com/rkstory1/realcast/releases/download/showcase/001-wrinkly-fingers.mp4) | [27 s](https://github.com/rkstory1/realcast/releases/download/showcase/002-splinter.mp4) | [33 s](https://github.com/rkstory1/realcast/releases/download/showcase/003-blood-vessels.mp4) | [31 s](https://github.com/rkstory1/realcast/releases/download/showcase/004-stitches.mp4) | [33 s](https://github.com/rkstory1/realcast/releases/download/showcase/005-blood-vessels-v2.mp4) | [38 s](https://github.com/rkstory1/realcast/releases/download/showcase/006-armor-bullets.mp4) | [43 s](https://github.com/rkstory1/realcast/releases/download/showcase/007-toenail-island.mp4) | [42 s](https://github.com/rkstory1/realcast/releases/download/showcase/008-blank-round.mp4) | [44 s](https://github.com/rkstory1/realcast/releases/download/showcase/009-blood-test-bruise.mp4) |
